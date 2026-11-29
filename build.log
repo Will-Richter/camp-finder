@@ -1,0 +1,13 @@
+OpenStreetMap extract: 53565 features, 13342 camps
+  towns: using last time's 5859 (got 3034)
+changes: 1 camps moved 150 m or more, 7 gone, 10 new
+  moved   0.24 km  node/1861163381  camp_site  -37.50172,146.95375 -> -37.50057,146.95607
+  gone   node/1808391958  Landsborough Caravan Park  -37.00833,143.13639
+  gone   node/1811163879  Canowindra Caravan Park  -33.56889,148.66389
+  gone   node/2904084414  Eumeralla Scout Camp  -38.3964,144.21063
+  gone   node/5296755622  camp_site  -33.69723,150.4498
+  gone   node/5917732704  camp_site  -34.75722,135.98541
+  gone   node/13425548085  Mitchells Flat Camping Area  -37.30299,146.35384
+  gone   way/57839158  Bretti Reserve  -31.79032,151.91744
+fuel: 7687 now, 7680 last time, 7 at new spots
+10001 camps, 2931 boat ramps, 692 dump points, 7687 fuel stations, 11680 water points, 1510 low clearances, 5859 towns -> /home/runner/work/camp-finder/camp-finder/tools/../docs/data/camps-au.json
