@@ -157,8 +157,9 @@
     const r = document.getElementById("stRedeem"); if (r) r.hidden = !nativeStore || on;
     const c = document.getElementById("stPro"); if (!c) return;
     c.classList.toggle("is-pro", on);
-    c.querySelector("b").textContent = on ? "Camp Finder Pro is on" : "Get Camp Finder Pro";
-    c.querySelector("small").textContent = on ? (pro.forever ? "Pro forever. Thanks for supporting the app." : "Thanks for supporting the app. Tap to manage your subscription.") : "Google photos and reviews, 4WD tracks, all of Australia offline and more. 7 days free for new subscribers.";
+    const b = c.querySelector("b"), sm = c.querySelector("small");
+    if (b) b.textContent = on ? "Camp Finder Pro is on" : "Get Camp Finder Pro";
+    if (sm) sm.textContent = on ? (pro.forever ? "Pro forever. Thanks for supporting the app." : "Tap to manage your subscription") : "7 days free for new subscribers";
   }
   async function showPaywall(why, then) {
     let plan = "year";
@@ -1370,6 +1371,7 @@
     { id: "caravan", label: "Caravan" },
     { id: "motorhome", label: "Motor&shy;home" },
   ];
+  const rigLabel = (id) => (RIGS.find((r) => r.id === id)?.label || "").replace("&shy;", "");
   const AMEN_ICON = { toilets: "toilets", water: "water", showers: "showers", dogs: "dogs", boatramp: "boatramp", dump: "dump", power: "power", fires: "fires" };
   const SHORT = { toilets: "Toilets", water: "Water", showers: "Showers", dogs: "Dogs", boatramp: "Boat ramp", dump: "Dump point", power: "Power", fires: "Fires" };
 
@@ -1917,7 +1919,7 @@
   function updatePeek() {
     const t = $("#peekText"); if (!t) return;
     const from = $("#from")?.value, to = $("#to")?.value;
-    const names = { explore: "Explore camps near you", discover: "Ready-made trips", saved: "Your saved camps", settings: "Settings" };
+    const names = { explore: "Camps near you", me: "Me", saved: "Me", settings: "Me", account: "Me" };
     if (typeof view !== "undefined" && view !== "plan") t.textContent = names[view] || "Open panel";
     else if (!$("#results")?.hidden && to) t.textContent = `${from ? short(from) : "You"} → ${short(to)}`;
     else t.textContent = "Where are you headed?";
@@ -1975,35 +1977,50 @@
     scroller.addEventListener("touchcancel", () => { if (fromContent) end(); fromContent = false; });
   })();
 
+  // Three tabs: Trip, Map and Me. Me opens pages of its own (trips and camps, your car, your account), which keep the Me tab lit.
   let view = "plan";
+  const TAB_OF = { plan: "plan", explore: "explore", me: "me", saved: "me", settings: "me", account: "me" };
   $$(".tabbtn").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   function setView(v) {
+    if (v === "discover") v = "plan";   // the ready-made trips live on the Trip tab now
+    const wasMe = TAB_OF[view] === "me";
     view = v; setTimeout(updatePeek, 0);
-    $$(".tabbtn").forEach((b) => { const on = b.dataset.view === v; b.classList.toggle("is-on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+    $$(".tabbtn").forEach((b) => { const on = b.dataset.view === (TAB_OF[v] || v); b.classList.toggle("is-on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
     $$(".view").forEach((el) => (el.hidden = el.id !== `view-${v}`));
     closeDetail();
     $("#sheetScroll").scrollTop = 0;
-    if (sheet.classList.contains("is-peek")) setSheet("half");
+    // Me and its pages are lists, so they get the whole screen; Trip and Map go back to half so the map shows
+    if (TAB_OF[v] === "me") setSheet("full");
+    else if (sheet.classList.contains("is-peek") || (wasMe && sheet.classList.contains("is-full"))) setSheet("half");
     if (v === "explore") { tripLayer.clearLayers(); legLayer.clearLayers(); loadExplore(); }
     else clearExplore();
     setTimeout(() => { try { if (journey) drawTravelled(); } catch {} }, 0);
     if (v === "plan" && plan) drawPlan();
-    if (v === "saved") renderSaved();
-    if (v === "settings") renderSettings();
-    if (v === "saved") renderBadges();
+    if (v === "plan") paintOptsSum();
+    if (v === "me") renderMe();
+    if (v === "saved") { renderSaved(); renderBadges(); }
+    if (v === "settings" || v === "account") renderSettings();
+    if (v === "account") renderAccount();
     try { renderScope(); } catch { /* still starting up */ }
     moveInk();
   }
+  // the "‹ Me" button at the top of each Me page
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-me-back]")) setView("me"); });
 
   // ---------------------------------------------------------------- form controls
-  const prefs = store.get("cf-prefs", { wants: ["toilets"], exWants: [], rig: "camper", exFree: true });
+  const prefs = store.get("cf-prefs", { wants: ["toilets"], exWants: [], rig: "camper", exType: "all" });
   $("#rigs").innerHTML = RIGS.map((r) => `<label class="rig"><input type="radio" name="rig" value="${r.id}" ${r.id === prefs.rig ? "checked" : ""}><span>${icon(r.id)}${r.label}</span></label>`).join("");
   $("#planWants").innerHTML = AMENITIES.map((a) => `<label><input type="checkbox" value="${a.id}" ${prefs.wants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id], "ic sm")}${esc(a.label)}</span></label>`).join("");
+  // Map tab filters: the three kinds of stay up front, everything else behind "More filters"
   $("#explorePills").innerHTML =
-    [["all", "All stays"], ["free", "Free camps"], ["parks", "Caravan parks"]].map(([v, l]) => `<label class="pill stay"><input type="radio" name="exType" value="${v}" ${(prefs.exType || (prefs.exFree ? "free" : "all")) === v ? "checked" : ""}><span>${l}</span></label>`).join("") +
-    AMENITIES.map((a) => `<label class="pill"><input type="checkbox" value="${a.id}" ${prefs.exWants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id])}${SHORT[a.id]}</span></label>`).join("") +
-    MORE_FILTERS.map((f) => `<label class="pill more"><input type="checkbox" data-more="${f.id}" ${(prefs.exMore || []).includes(f.id) ? "checked" : ""}><span><i aria-hidden="true">${f.icon}</i>${esc(f.label)}</span></label>`).join("");
+    `<div class="pills ex-stay">${[["all", "All"], ["free", "Free camps"], ["parks", "Caravan parks"]].map(([v, l]) => `<label class="pill stay"><input type="radio" name="exType" value="${v}" ${(prefs.exType || (prefs.exFree ? "free" : "all")) === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    <details class="ex-more" id="exMore"><summary><span>More filters</span><span class="count" id="exMoreN" hidden></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+      <div class="pills">${AMENITIES.map((a) => `<label class="pill"><input type="checkbox" value="${a.id}" ${prefs.exWants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id])}${SHORT[a.id]}</span></label>`).join("")}${MORE_FILTERS.map((f) => `<label class="pill more"><input type="checkbox" data-more="${f.id}" ${(prefs.exMore || []).includes(f.id) ? "checked" : ""}><span><i aria-hidden="true">${f.icon}</i>${esc(f.label)}</span></label>`).join("")}</div>
+    </details>`;
   const moreOf = () => $$("#explorePills input[data-more]:checked").map((i) => i.dataset.more);
+  // how many of the extra filters are on, shown on "More filters" so nothing is hidden by surprise
+  const paintExMore = () => { const n = $$("#exMore input:checked").length, el = $("#exMoreN"); if (el) { el.hidden = !n; el.textContent = n ? `${n} on` : ""; } };
+  $("#explorePills").addEventListener("change", paintExMore); paintExMore();
   const radio = (name) => $(`input[name="${name}"]:checked`)?.value;
   const wantsOf = (el) => $$("input[value]:checked", el).map((i) => i.value).filter((v) => AMENITIES.some((a) => a.id === v));
   function savePrefs() {
@@ -2011,6 +2028,19 @@
     store.set("cf-prefs", prefs); paintCars();
   }
   $("#rigs").addEventListener("change", () => { prefs.rig = radio("rig") || prefs.rig; store.set("cf-prefs", prefs); paintCars(); });
+  // "Options" on the trip form folds away what you're towing, where you like to stay, must-haves and stops: one line says what's set
+  function paintOptsSum() {
+    const el = $("#planOptsSum"); if (!el) return;
+    const COST_SHORT = { free: "free camps only", cheap: "free camps first", parks: "caravan parks", any: "anywhere to stay" };
+    const bits = [rigLabel(radio("rig")), COST_SHORT[radio("cost")]];
+    const w = wantsOf($("#planWants")); if (w.length) bits.push(w.map((x) => SHORT[x].toLowerCase()).join(", "));
+    if ($("#fourwd").checked) bits.push("4WD tracks");
+    try { if (viaStops.length) bits.push(`${viaStops.length} stop${viaStops.length > 1 ? "s" : ""} on the way`); } catch { /* not set up yet */ }
+    const txt = bits.filter(Boolean).join(" · ");
+    el.textContent = txt ? txt[0].toUpperCase() + txt.slice(1) : "";
+  }
+  ["change", "input"].forEach((ev) => $("#planForm").addEventListener(ev, () => paintOptsSum()));
+  setTimeout(paintOptsSum, 0);
   $("#fourwd").checked = !!prefs.fourwd && isPro();
   $("#fourwd").addEventListener("change", () => {
     if ($("#fourwd").checked && !isPro()) { $("#fourwd").checked = false; showPaywall("fourwd", () => { $("#fourwd").checked = true; $("#fourwd").dispatchEvent(new Event("change")); }); return; } prefs.fourwd = $("#fourwd").checked; store.set("cf-prefs", prefs); if (prefs.fourwd && radio("rig") === "caravan") toast("4WD tracks: only take an off-road caravan or camper on these", 4000); });
@@ -2227,11 +2257,7 @@
   const extraBefore = (i) => { let n = 0; for (let k = 0; k < i; k++) n += extraAt(k); return n; };
   const totalDays = (p = plan) => p.nights + 1 + Object.values(p.stays || {}).reduce((a, n) => a + (+n || 0), 0);
   const dayNo = (i) => i + 1 + extraBefore(i);   // which day of the trip you drive leg i
-  function stayRow(i, maxStay, most = 7) {
-    const n = 1 + extraAt(i), cap = Math.min(most, maxStay || most);
-    if (n === 1) return `<button class="stay-more" type="button" data-act="stay" data-i="${i}" data-d="1"${cap <= 1 ? " disabled" : ""}>🏕️ Stay an extra night</button>`;
-    return `<div class="stay-row"><span>🏕️ <b>${n} nights</b> here · rest day${n > 2 ? "s" : ""}</span><button type="button" class="st-step" data-act="stay" data-i="${i}" data-d="-1" aria-label="One night fewer">−</button><button type="button" class="st-step" data-act="stay" data-i="${i}" data-d="1" aria-label="One more night"${n >= cap ? " disabled" : ""}>+</button></div>`;
-  }
+
 
   function nightKm(i) {
     const prevAlong = i === 0 ? 0 : (plan.picks[i - 1].camp?.along ?? plan.picks[i - 1].target);
@@ -2263,7 +2289,7 @@
     const along = [...new Map(p.camps.map((c) => [c.id, c])).values()].sort((a, b) => a.along - b.along);
     $("#alongCount").textContent = along.length;
     $("#alongList").innerHTML = along.map((c) => `<li>${campCard(c)}</li>`).join("") || `<li class="empty">No camps within your detour distance. Try a longer detour.</li>`;
-    $("#saveTrip").classList.remove("is-on");
+    $("#saveTrip").classList.remove("is-on"); $("#saveTrip span").textContent = "Save";
     $("#offlineTrip").classList.toggle("is-on", !!p.legs);
     const on = $("#tripOffline");
     on.hidden = !p.offline;
@@ -2532,6 +2558,61 @@
     if (h.via) return `Head home to ${home} a different way, via ${h.via}`;
     return h.note || `Head home to ${home} the same way`;
   }
+  // ---- the night list: short lines, with the detail one tap away
+  const dayWarnKm = (m) => { const k = m / 1000; return k > rangeKm() && !(plan?.fuel || []).length ? ` · <span class="leg-warn">plan a fuel stop</span>` : settings.maxKm && k > settings.maxKm ? ` · <span class="leg-warn">long day</span>` : ""; };
+  const dayWarn = (i) => dayWarnKm(nightKm(i));
+  const wxShort = (i) => { const w = plan?.weather?.[i]; if (!w) return ""; const [e, t] = WX[w.code] || ["🌡️", ""]; return ` · <span class="wx-s" title="${esc(t)}">${e} ${Math.round(w.max)}°</span>`; };
+  // the price in words, the same rules as the price sign on a camp card
+  function priceText(c) {
+    if (c.cost === "free") return c.donation ? "Free, donations welcome" : "Free";
+    const f = campFee(c);
+    if (f.v > 0) return `${f.known ? "" : "~"}${money(Math.round(f.v))}`;
+    return "Price not recorded";
+  }
+  function nightMeta(i, c) {
+    const bits = [priceText(c)];
+    if (c.closed) bits.unshift(`<span class="bad">Closed</span>`);
+    if (c.park) bits.push("permit needed");
+    const n = 1 + extraAt(i); if (n > 1) bits.push(`${n} nights here`);
+    return bits.map((b) => `<span class="nb">${b}</span>`).join(" · ");
+  }
+  // One night's panel (from its Change button): the day's drive, the camp, other camps near it, how many nights, directions
+  function openNight(i) {
+    const p = plan, pk = p?.picks[i]; if (!pk) return;
+    const c = pk.camp, at = c || pointAt(p.line, pk.target);
+    const most = pk.turnPick ? 30 : 7, cap = Math.min(most, (c && maxStayDays(c)) || most), n = 1 + extraAt(i);
+    showDetail(`<div class="d-pad night-panel" style="padding-top:22px">
+      <p class="d-kind">Night ${i + 1} · Day ${dayNo(i)}: ${km(nightKm(i))}${legExtra(nightKm(i))}${weatherChip(i)}</p>
+      <h2 class="d-title">${c ? esc(c.name) : "No camp found yet"}</h2>
+      ${c ? `<p class="help">${esc(metaLine(c))} · ${nightMeta(i, c)}</p>` : ""}
+      ${daylightLine(i, at)}${seeTodayLine(i)}
+      ${pk.warn ? `<p class="note">${esc(pk.warn)}</p>` : ""}
+      ${c ? `<div class="d-actions np-acts"><button class="cta" type="button" data-act="campopen" data-id="${esc(c.id)}">See this camp</button><a class="btn" href="${navUrl(c, "apple")}" target="_blank" rel="noopener">${icon("nav")}Navigate</a></div>` : ""}
+      ${pk.alts.length ? `<h3 class="h2">Other camps near here</h3><ul class="list np-alts">${pk.alts.map((a) => `<li class="alt">${campCard(a)}<button class="btn" data-act="swap" data-i="${i}" data-id="${esc(a.id)}" type="button">${icon("swap")}Stay here instead</button></li>`).join("")}</ul>` : ""}
+      ${c ? `<h3 class="h2" id="npNightsH">Nights here</h3>
+        <div class="stay-row np-stay" role="group" aria-labelledby="npNightsH"><span><b>${n} night${n > 1 ? "s" : ""}</b>${n > 1 ? ` · ${n - 1} rest day${n > 2 ? "s" : ""}` : ""}</span>
+          <button type="button" class="st-step" data-act="stay" data-i="${i}" data-d="-1" aria-label="One night fewer"${n <= 1 ? " disabled" : ""}>−</button>
+          <button type="button" class="st-step" data-act="stay" data-i="${i}" data-d="1" aria-label="One more night"${n >= cap ? " disabled" : ""}>+</button></div>` : ""}
+      <button class="btn line np-leg" type="button" data-act="leg" data-i="${i}">${icon("route")}Directions for day ${dayNo(i)}</button>
+    </div>`);
+  }
+  function swapCamp(i, id) {
+    const pk = plan?.picks[i], alt = pk?.alts.find((c) => c.id === id); if (!alt) return;
+    pk.alts = [pk.camp, ...pk.alts.filter((c) => c.id !== alt.id)].filter(Boolean);
+    pk.camp = alt; pk.warn = "";
+    if (plan.legs) { plan.legs[i] = null; plan.legs[i + 1] = null; } // saved directions were to the old camp
+    showPlan(); toast(`Night ${i + 1}: ${alt.name}`);
+    if ($("#detailBody .night-panel")) openNight(i);
+  }
+  function changeStay(i, d) {
+    const n = Math.max(0, Math.min(plan.picks[i]?.turnPick ? 29 : 6, extraAt(i) + d));
+    plan.stays = { ...(plan.stays || {}) }; if (n) plan.stays[i] = n; else delete plan.stays[i];
+    $("#tripMeta").innerHTML = tripMeta(plan);
+    renderItinerary(); renderBudget(); loadWeather(plan).then(() => renderItinerary()).catch(() => {});
+    toast(`Night ${i + 1}: ${n + 1} night${n ? "s" : ""} here`);
+    if ($("#detailBody .night-panel")) openNight(i);
+  }
+
   function renderItinerary() {
     const p = plan; if (!p) return;
     const stops = [];
@@ -2551,33 +2632,30 @@
       fuelUpTo(pk.camp?.along ?? pk.target);
       const leg = `<p class="stop-leg">Day ${dayNo(i)}: ${km(nightKm(i))}${legExtra(nightKm(i))}${weatherChip(i)}</p>${daylightLine(i, pk.camp || pointAt(p.line, pk.target))}${seeTodayLine(i)}`;
       if (pk.refresh) { stops.push(refreshStopHtml(pk, i, leg)); return; }
+      // one row per night: where you'll sleep, then the day's drive, the price and the weather, and one Change button
+      // (the day's details, other camps near it and extra nights are in the panel Change opens)
+      const drive = `<span class="nb">${km(nightKm(i))}</span>${dayWarn(i)}`;
+      const change = `<button type="button" class="btn line ng-change" data-act="night" data-i="${i}" aria-label="Change night ${i + 1}">Change</button>`;
       if (!pk.camp) {
-        stops.push(`<li class="stop"><div class="plate" aria-label="Night ${i + 1}">${i + 1}</div><div class="stop-body">${leg}<p class="note">${esc(pk.warn)}</p></div></li>`);
+        stops.push(`<li class="stop night"><div class="plate" aria-hidden="true">${i + 1}</div><div class="stop-body"><span class="sr">Night ${i + 1}: </span><b class="ng-name">No camp found yet</b><span class="ng-meta">${drive}${wxShort(i)}</span>${pk.warn ? `<p class="note">${esc(pk.warn)}</p>` : ""}</div>${change}</li>`);
         return;
       }
-      stops.push(`<li class="stop"><div class="plate" aria-label="Night ${i + 1}">${i + 1}</div><div class="stop-body">
-        ${leg}
+      stops.push(`<li class="stop night"><div class="plate" aria-hidden="true">${i + 1}</div><div class="stop-body">
+        <button type="button" class="ng-open" data-act="campopen" data-id="${esc(pk.camp.id)}"><span class="sr">Night ${i + 1}: </span><b class="ng-name">${esc(pk.camp.name)}</b><span class="ng-meta">${drive} · ${nightMeta(i, pk.camp)}${wxShort(i)}</span></button>
         ${pk.warn ? `<p class="note">${esc(pk.warn)}</p>` : ""}
-        ${campCard(pk.camp)}
-        ${stayRow(i, maxStayDays(pk.camp), pk.turnPick ? 30 : 7)}
-        <div class="stop-actions">
-          <button class="btn" data-act="leg" data-i="${i}" type="button">${icon("route")}Directions</button>
-          <a class="btn line" href="${navUrl(pk.camp, "apple")}" target="_blank" rel="noopener">${icon("nav")}Navigate</a>
-          <a class="btn line learn" href="${esc(learnUrl(pk.camp))}" target="_blank" rel="noopener" data-learn="${esc(pk.camp.id)}">${icon("search")}Learn more</a>
-        </div>
-        ${pk.alts.length ? `<details class="alt-wrap change-spot"><summary><span><b>Don't like this spot?</b><small>Tap to pick from ${pk.alts.length} other camp${pk.alts.length > 1 ? "s" : ""} in this area</small></span>${icon("chev", "ic sm")}</summary>
-          ${pk.alts.map((c) => `<div class="alt">${campCard(c)}<button class="btn" data-act="swap" data-i="${i}" data-id="${esc(c.id)}" type="button">${icon("swap")}Stay here instead</button></div>`).join("")}
-        </details>` : ""}
-      </div></li>`);
+      </div>${change}</li>`);
     });
     const lastAlong = p.picks.at(-1)?.camp?.along ?? p.picks.at(-1)?.target ?? 0;
     fuelUpTo(p.line.total);
-    stops.push(`<li class="stop"><div class="plate end" aria-hidden="true"></div><div class="stop-body"><p class="stop-leg">Day ${totalDays(p)}: ${km(p.line.total - lastAlong)}${legExtra(p.line.total - lastAlong)}</p>${seeTodayLine(p.nights)}<div class="stop-place" style="padding-top:0">${esc(short((p.opts.ret ? p.from : p.to).name))}${p.opts.ret ? " (home)" : ""}</div></div></li>`);
-    // things to see and the fuel check only where they help: not on a drive across town, and the fuel check
-    // only says something when fuel is tight or the trip is a long one
-    if (p.route.distance > 60000) { const pt = poiTeaserHtml(p); if (pt) stops.unshift(pt); }
-    if (p.fuelState === "done") { const fc = fuelCheckHtml(p); if (fc && (!/fuel-check ok/.test(fc) || p.route.distance > 300000)) stops.unshift(fc); }
+    const lastKm = p.line.total - lastAlong;
+    stops.push(`<li class="stop end-row"><div class="plate end" aria-hidden="true"></div><div class="stop-body"><b class="ng-name">${esc(short((p.opts.ret ? p.from : p.to).name))}${p.opts.ret ? " (home)" : ""}</b><span class="ng-meta">Day ${totalDays(p)} · ${km(lastKm)} to go${dayWarnKm(lastKm)}</span>${seeTodayLine(p.nights)}</div></li>`);
+    // a fuel stretch you can't cover stays in view above the nights; things to see and "fuel looks OK" go in Trip details
+    const see = [], warn = [];
+    if (p.route.distance > 60000) { const pt = poiTeaserHtml(p); if (pt) see.push(pt); }
+    if (p.fuelState === "done") { const fc = fuelCheckHtml(p); if (fc && !/fuel-check ok/.test(fc)) warn.push(fc); else if (fc && p.route.distance > 300000) see.push(fc); }
     if (p.fuelState === "loading") stops.splice(1, 0, `<li class="stop fuel-wait"><div class="plate fuel" aria-hidden="true">${icon("fuel")}</div><div class="stop-body"><p class="help"><span class="spinner"></span>Working out where you'll need fuel</p></div></li>`);
+    $("#tripFuelWarn").innerHTML = warn.join("");
+    $("#tripSee").innerHTML = see.join("");
     $("#nightList").innerHTML = stops.join("");
     cardPhotos();
   }
@@ -2609,35 +2687,25 @@
     try { if (journey) drawTravelled(); } catch { /* journey not set up yet while the app starts */ }
   }
 
-  $("#nightList").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-act]");
-    if (b?.dataset.act === "swap") {
-      const i = +b.dataset.i, pk = plan.picks[i];
-      const alt = pk.alts.find((c) => c.id === b.dataset.id);
-      pk.alts = [pk.camp, ...pk.alts.filter((c) => c.id !== alt.id)];
-      pk.camp = alt; pk.warn = "";
-      if (plan.legs) { plan.legs[i] = null; plan.legs[i + 1] = null; } // saved directions were to the old camp
-      showPlan(); toast(`Night ${i + 1}: ${alt.name}`);
-      return;
-    }
-    if (b?.dataset.act === "stay") {
-      const i = +b.dataset.i, n = Math.max(0, Math.min(plan.picks[i]?.turnPick ? 29 : 6, extraAt(i) + +b.dataset.d));
-      plan.stays = { ...(plan.stays || {}) }; if (n) plan.stays[i] = n; else delete plan.stays[i];
-      $("#tripMeta").innerHTML = tripMeta(plan);
-      renderItinerary(); renderBudget(); loadWeather(plan).then(() => renderItinerary()).catch(() => {});
-      toast(`Night ${i + 1}: ${n + 1} night${n ? "s" : ""} here`);
-      return;
-    }
-    if (b?.dataset.act === "leg") { showLeg(+b.dataset.i); return; }
-    if (b?.dataset.act === "barge") { const f = plan.route.ferries?.[+b.dataset.k]; if (f) openBarge(f); return; }
-    if (b?.dataset.act === "pois") { openPois(); return; }
+  // taps on the trip: the night list, the warnings above it, Trip details, and the night panel
+  function tripAct(e) {
+    const b = e.target.closest("[data-act]"), act = b?.dataset.act;
+    if (act === "swap") { swapCamp(+b.dataset.i, b.dataset.id); return; }
+    if (act === "stay") { changeStay(+b.dataset.i, +b.dataset.d); return; }
+    if (act === "night") { openNight(+b.dataset.i); return; }
+    if (act === "campopen") { openDetail(findCamp(b.dataset.id)); return; }
+    if (act === "leg") { showLeg(+b.dataset.i); return; }
+    if (act === "barge") { const f = plan.route.ferries?.[+b.dataset.k]; if (f) openBarge(f); return; }
+    if (act === "pois") { openPois(); return; }
     if (b?.dataset.poi) { openPoi(b.dataset.poi); return; }
-    if (b?.dataset.act === "fuelpick") { const fs = plan.fuel[+b.dataset.f]; const o = fs.options.find((x) => x.id === b.dataset.id); fs.options = [o, ...fs.options.filter((x) => x !== o)]; renderItinerary(); renderBudget(); return; }
-    if (b?.dataset.act === "staypick") { const pk = plan.picks[+b.dataset.i]; const o = pk.refresh.options.find((x) => x.id === b.dataset.id); pk.refresh.options = [o, ...pk.refresh.options.filter((x) => x !== o)]; renderItinerary(); renderBudget(); return; }
-    if (b?.dataset.act === "camphere") { const pk = plan.picks[+b.dataset.i]; pk.refresh = null; renderItinerary(); renderBudget(); toast(`Night ${+b.dataset.i + 1}: camping instead`); return; }
+    if (act === "fuelpick") { const fs = plan.fuel[+b.dataset.f]; const o = fs.options.find((x) => x.id === b.dataset.id); fs.options = [o, ...fs.options.filter((x) => x !== o)]; renderItinerary(); renderBudget(); return; }
+    if (act === "staypick") { const pk = plan.picks[+b.dataset.i]; const o = pk.refresh.options.find((x) => x.id === b.dataset.id); pk.refresh.options = [o, ...pk.refresh.options.filter((x) => x !== o)]; renderItinerary(); renderBudget(); return; }
+    if (act === "camphere") { const pk = plan.picks[+b.dataset.i]; pk.refresh = null; renderItinerary(); renderBudget(); toast(`Night ${+b.dataset.i + 1}: camping instead`); return; }
     const card = e.target.closest(".camp-card");
     if (card) openDetail(findCamp(card.dataset.id));
-  });
+  }
+  ["#nightList", "#tripFuelWarn", "#tripSee"].forEach((sel) => $(sel).addEventListener("click", tripAct));
+  $("#detailBody").addEventListener("click", (e) => { if (e.target.closest(".night-panel")) tripAct(e); });
   $("#alongList").addEventListener("click", (e) => { const card = e.target.closest(".camp-card"); if (card) openDetail(findCamp(card.dataset.id)); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDetail(); });
   function findCamp(id) {
@@ -2779,11 +2847,12 @@
     vias: viaStops.map(({ name, lat, lon, poi, leg, alt, route, rk }) => ({ name, lat, lon, poi: !!poi, ...(leg ? { leg } : {}), ...(alt ? { alt: true, route, rk } : {}) })), see: [...seeIds], stays: p.stays || {},
   });
   $("#saveTrip").addEventListener("click", (e) => {
+    if (e.currentTarget.classList.contains("is-on")) { toast("This trip is saved. Find it in Me"); return; }
     const trips = store.get("cf-trips", []);
     if (trips.length >= 3 && !isPro()) { showPaywall("trips"); return; }
     trips.unshift(tripRecord(plan));
     store.set("cf-trips", trips.slice(0, 30));
-    e.currentTarget.classList.add("is-on"); toast("Trip saved");
+    e.currentTarget.classList.add("is-on"); e.currentTarget.querySelector("span").textContent = "Saved"; toast("Trip saved. Find it in Me");
   });
 
   // ---- Send a trip plan: a link anyone can open (gonelappin.au/plan.html#id), no app needed
@@ -2969,9 +3038,7 @@
         <div class="d-head"><div><h2 class="d-title" data-camp="${esc(c.id)}">${esc(gNames.get(c.id) || c.name)}</h2><p class="d-kind">${esc(metaLine(c))}</p></div>${priceTag(c)}</div>
         <div class="d-actions">
           <a class="cta" href="${navUrl(c, "apple")}" target="_blank" rel="noopener">${icon("nav")}Navigate</a>
-          <button class="btn" id="dirBtn" type="button">${icon("route")}Directions</button>
-          <a class="icon-btn" style="width:48px;height:48px" id="learnMore" href="${esc(learnUrl(c))}" target="_blank" rel="noopener" aria-label="Learn more on Google">${icon("search")}</a>
-          <button class="icon-btn ${saved ? "is-on" : ""}" style="width:48px;height:48px" id="saveCamp" type="button" aria-label="${saved ? "Saved" : "Save camp"}" aria-pressed="${saved}">${icon("bookmark")}</button>
+          <button class="btn line save-camp${saved ? " is-on" : ""}" id="saveCamp" type="button" aria-pressed="${saved}">${icon("bookmark")}<span>${saved ? "Saved" : "Save"}</span></button>
         </div>
         ${c.cpark ? parkBox(c) : ""}
         <section class="rate" id="rateBox" aria-label="Ratings and reviews">
@@ -2986,23 +3053,30 @@
         ${c.closed ? `<div class="notice bad"><b>Closed</b><span>${esc(c.closed)}</span></div>` : ""}
         ${islandAt(c.lat, c.lon) ? islandCard(islandAt(c.lat, c.lon)) : ""}
         ${c.park ? `<div class="notice"><b>National park camping</b><span>You need a camping permit before you arrive${c.park.state === "QLD" ? ", and fees apply" : ""}. Book with ${esc(c.park.who || "the parks service")}.</span>${c.park.url ? `<a class="btn line" href="${esc(c.park.url)}" target="_blank" rel="noopener">Book with ${esc(c.park.who)}</a>` : ""}</div>` : ""}
-        <div class="checkin" id="checkinBox">
+        <div class="ci-now">
           <p class="crowd-now" id="crowdNow" hidden></p>
-          <div class="ci-crowd"><span>Here now?</span>${CROWD.map(([k, l]) => `<button type="button" data-crowd="${k}">${l}</button>`).join("")}</div>
-          <div class="ci-head"><b>Been here lately?</b><span id="ciLatest" class="help"></span></div>
+          <p class="help"><b>Latest report:</b> <span id="ciLatest"></span></p>
+          <p class="help"><b>Phone signal:</b> <span id="sigSum" class="sig-sum"></span></p>
+        </div>
+        <details class="tell-box">
+          <summary><span class="po-txt"><b>Tell others how it is</b><small>Busy, closed, price changed, phone signal</small></span>${icon("chev", "ic sm po-chev")}</summary>
           <p class="help ci-note">What you tap here is shown to other travellers, without your name.</p>
-          <div class="ci-btns">
-            <button class="btn" type="button" data-ci="free">Still free</button>
-            <button class="btn" type="button" data-ci="price_changed">Price changed</button>
-            <button class="btn" type="button" data-ci="closed">Closed</button>
-            <button class="btn" type="button" data-ci="full">Full</button>
+          <div class="checkin" id="checkinBox">
+            <div class="ci-head"><b>Here now?</b></div>
+            <div class="ci-btns ci-crowd">${CROWD.map(([k, l]) => `<button class="btn" type="button" data-crowd="${k}">${l}</button>`).join("")}</div>
+            <div class="ci-head"><b>Been here lately?</b></div>
+            <div class="ci-btns">
+              <button class="btn" type="button" data-ci="free">Still free</button>
+              <button class="btn" type="button" data-ci="price_changed">Price changed</button>
+              <button class="btn" type="button" data-ci="closed">Closed</button>
+            </div>
           </div>
-        </div>
-        <div class="checkin signal" id="signalBox">
-          <div class="ci-head"><b>Phone signal here</b><span id="sigSum" class="sig-sum"></span></div>
-          <div class="ci-btns">${CARRIERS.map(([k, n]) => `<button class="btn" type="button" data-carrier="${k}">${n}</button>`).join("")}</div>
-          <div class="ci-btns" id="sigBars" hidden><button class="btn" type="button" data-bars="0">No signal</button><button class="btn" type="button" data-bars="2">Weak</button><button class="btn" type="button" data-bars="4">Good</button></div>
-        </div>
+          <div class="checkin signal" id="signalBox">
+            <div class="ci-head"><b>Phone signal here</b></div>
+            <div class="ci-btns">${CARRIERS.map(([k, n]) => `<button class="btn" type="button" data-carrier="${k}">${n}</button>`).join("")}</div>
+            <div class="ci-btns" id="sigBars" hidden><button class="btn" type="button" data-bars="0">No signal</button><button class="btn" type="button" data-bars="2">Weak</button><button class="btn" type="button" data-bars="4">Good</button></div>
+          </div>
+        </details>
         ${c.rule ? `<div class="notice"><b>Overnight stays</b><span>${esc(c.rule)}</span></div>` : ""}
         ${rulesNear(c.lat, c.lon).map((r) => `<div class="notice warn"><b>Local rule: ${esc(r.place)}</b><span>${esc(r.text)}</span><a href="${esc(r.src)}" target="_blank" rel="noopener">Source</a></div>`).join("")}
         <dl class="facts">
@@ -3024,22 +3098,16 @@
       </div>`);
     if (window.innerWidth < 900) map.setView([c.lat, c.lon], Math.max(map.getZoom(), 12));
     $("#campFb")?.addEventListener("click", () => openFeedback("camp", `${c.name} (${c.id}, ${c.lat.toFixed(4)}, ${c.lon.toFixed(4)})\n`));
-    $("#dirBtn").addEventListener("click", () => {
-      const i = plan && view === "plan" ? plan.picks.findIndex((p) => p.camp?.id === c.id) : -1;
-      if (i >= 0) return showLeg(i);
-      if (me) return directions(me, c, "your location");
-      locate((p) => directions(p, c, "your location"));
-    });
     $("#saveCamp").addEventListener("click", (e) => {
       const btn = e.currentTarget, list = store.get("cf-camps", []);
       const on = list.some((x) => x.id === c.id);
       store.set("cf-camps", on ? list.filter((x) => x.id !== c.id) : [c, ...list].slice(0, 200));
-      btn.classList.toggle("is-on", !on); btn.setAttribute("aria-pressed", !on); btn.setAttribute("aria-label", on ? "Save camp" : "Saved");
-      toast(on ? "Removed from saved" : "Camp saved");
+      btn.classList.toggle("is-on", !on); btn.setAttribute("aria-pressed", !on); btn.querySelector("span").textContent = on ? "Save" : "Saved";
+      toast(on ? "Removed from saved" : "Camp saved. Find it in Me");
     });
     wireCheckins(c);
     $("#reportCamp")?.addEventListener("click", async (e) => {
-      if (!window.CFCloud?.signedIn()) return toast("Sign in on the Saved tab to report a camp");
+      if (!window.CFCloud?.signedIn()) return toast("Sign in under Me to report a camp");
       try { await window.CFCloud.reportCamp(c.cloudId); e.currentTarget.disabled = true; e.currentTarget.textContent = "Reported"; toast("Thanks. Camps with several reports are hidden."); }
       catch { toast("Couldn't send the report. Try again later."); }
     });
@@ -3132,7 +3200,7 @@
         html: `Your photo will be public in Camp Finder. Only add photos you took yourself, and please leave out people's faces and number plates. <a href="https://gonelappin.au/terms.html" data-legal="terms">Terms</a>` });
     });
   }
-  function goSignIn() { closeDetail(); $("#tab-saved")?.click(); setTimeout(() => $("#acctEmail")?.focus(), 300); }
+  function goSignIn() { closeDetail(); setView("account"); setTimeout(() => $("#acctEmail")?.focus(), 300); }
 
   // Google Places photos (licensed; switched on by CFG.googleKey). Place IDs are kept; photo links are not.
   const gIds = store.get("cf-gpid3", {});   // v3: forget misses recorded while Google's daily limit was hit
@@ -3645,7 +3713,7 @@
       ${adblueBlock(x, { name: g?.displayName?.text }, adReports)}
       ${hours?.length ? `<details class="fs-hours"><summary>Opening hours</summary><ul>${hours.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
       ${g?.rating ? `<p class="fs-rate">★ ${g.rating.toFixed(1)} <small>Google (${(g.userRatingCount || 0).toLocaleString("en-AU")})</small>${g.googleMapsUri ? ` · <a href="${esc(g.googleMapsUri)}" target="_blank" rel="noopener">Google Maps</a>` : ""}</p>` : ""}
-      ${!isPro() && CFG.googleKey && !isOffline() ? `<p class="fs-pro">📸 Photos, opening hours and Google ratings for every servo come with Pro. <button type="button" class="linkish" id="fsPro">See Pro</button></p>` : ""}`;
+      ${!isPro() && CFG.googleKey && !isOffline() ? `<p class="fs-pro">📸 Photos, opening hours and Google ratings for servos (where Google has them) come with Pro. <button type="button" class="linkish" id="fsPro">See Pro</button></p>` : ""}`;
     $("#fsPro")?.addEventListener("click", () => showPaywall("photos", () => openUtil(x, "fuel")));
     wireAdblue(x, { name: g?.displayName?.text });
     if (g?.displayName?.text && (!x.name || x.name === "Fuel station")) { const t = $("#detailBody .d-title"); if (t) t.textContent = `⛽ ${g.displayName.text}`; }
@@ -3741,8 +3809,8 @@
         <span class="help">${km(t.km)}, ${t.nights} night${t.nights === 1 ? "" : "s"}</span>
         <span class="row"><button class="btn" data-load="${t.id}" type="button">Open</button><button class="icon-btn" data-del="${t.id}" type="button" aria-label="Delete trip">${icon("close")}</button></span>
       </li>`).join("")
-      : `<li class="empty">Plan a trip and tap the bookmark to keep it here.</li>`;
-    $("#savedCamps").innerHTML = camps.length ? camps.map((c) => `<li>${campCard(c)}</li>`).join("") : `<li class="empty">Tap the bookmark on any camp to keep it here.</li>`;
+      : `<li class="empty">Plan a trip and tap Save to keep it here.</li>`;
+    $("#savedCamps").innerHTML = camps.length ? camps.map((c) => `<li>${campCard(c)}</li>`).join("") : `<li class="empty">Tap Save on any camp to keep it here.</li>`;
     const mine = userCamps();
     $("#mineCamps").innerHTML = mine.length ? mine.map((c) => `<li>${campCard(c)}</li>`).join("") : `<li class="empty">Know a good spot? Add it by dropping a pin on the map or entering its coordinates.</li>`;
     renderOffline();
@@ -4010,7 +4078,7 @@
         <span class="help">${p.type === "trip" ? "Trip" : "Area"}, ${p.camps.length} camps, ${sizeOf(p)}</span>
         <span class="row">${p.type === "trip" ? `<button class="btn" data-open-pack="${esc(p.id)}" type="button">Open</button>` : `<button class="btn" data-show-pack="${esc(p.id)}" type="button">Show</button>`}<button class="icon-btn" data-del-pack="${esc(p.id)}" type="button" aria-label="Delete download">${icon("close")}</button></span>
       </li>`).join("")
-      : `<li class="empty">Download a trip or an area to see its camps with no signal. Use the download button on a planned trip, or Download area in Explore.</li>`;
+      : `<li class="empty">Download a trip or an area to see its camps with no signal. Open a trip and tap Trip details, then Download for no signal. Or download the map for an area from the Map tab.</li>`;
   }
   $("#offlinePacks").addEventListener("click", async (e) => {
     const del = e.target.closest("[data-del-pack]"), openP = e.target.closest("[data-open-pack]"), show = e.target.closest("[data-show-pack]");
@@ -4065,12 +4133,12 @@
     const box = $("#checkinBox"); if (!box) return;
     const latest = $("#ciLatest");
     if (!window.CFCloud?.enabled) { latest.textContent = "Check-ins will appear here once sharing is switched on."; }
-    else window.CFCloud.latestCheckins(c.id).then((list) => {
+    else { latest.textContent = "Loading…"; window.CFCloud.latestCheckins(c.id).then((list) => {
       if (!$("#ciLatest")) return;
       const cw = list.find((r) => crowdLine(r)), plain = list.filter((r) => !crowdOf(r));
       if (cw) { $("#crowdNow").hidden = false; $("#crowdNow").textContent = crowdLine(cw); }
       latest.textContent = plain.length ? `${CI_TEXT[plain[0].status]}, reported ${ago(plain[0].created_at)}${plain.length > 1 ? ` (${plain.length} recent reports)` : ""}` : "No reports yet. Be the first.";
-    }).catch(() => (latest.textContent = ""));
+    }).catch(() => (latest.textContent = "Couldn't load reports just now")); }
     box.addEventListener("click", async (e) => {
       const cb = e.target.closest("[data-crowd]");
       if (cb) {
@@ -4080,7 +4148,7 @@
       }
       const b = e.target.closest("[data-ci]"); if (!b) return;
       if (!window.CFCloud?.enabled) return toast("Check-ins aren't switched on in this version yet");
-      if (!window.CFCloud.signedIn()) return toast("Sign in on the Saved tab to report");
+      if (!window.CFCloud.signedIn()) return toast("Sign in under Me to report");
       try {
         await window.CFCloud.checkin(c.id, b.dataset.ci);
         latest.textContent = `${CI_TEXT[b.dataset.ci]}, reported today by you`;
@@ -4158,10 +4226,10 @@
     } catch { /* offline */ }
     refreshAfterUserChange();
   }
-  window.CFCloud?.onChange?.(() => { if (view === "saved") renderAccount(); });
+  window.CFCloud?.onChange?.(() => { if (view === "account") renderAccount(); if (view === "me") renderMe(); });
   window.addEventListener("cf-auth-link", async (e) => {
-    if (e.detail.ok) { await afterSignIn(); $("#tab-saved")?.click(); renderAccount(); toast("You're signed in"); }
-    else toast(/expired|invalid/i.test(e.detail.text) ? "That sign-in link has expired. Send a new one from the Saved tab." : "Sign-in didn't work. Send a new link from the Saved tab.", 4500);
+    if (e.detail.ok) { await afterSignIn(); setView("account"); renderAccount(); toast("You're signed in"); }
+    else toast(/expired|invalid/i.test(e.detail.text) ? "That sign-in link has expired. Send a new one from Me." : "Sign-in didn't work. Send a new link from Me.", 4500);
   });
 
   // ---------------------------------------------------------------- DESTINATION GUIDES and TRIP BOOKINGS
@@ -4348,7 +4416,8 @@
   const animOn = () => settings.anim && !reducedMotion;
   const applyMotion = () => document.documentElement.classList.toggle("motion", animOn());
   applyMotion();
-  const applyMode = () => { document.documentElement.classList.toggle("simple", !!settings.simple); if (typeof moveInk === "function") setTimeout(moveInk, 50); };
+  // "Bigger text and buttons" (stored as settings.simple, the name of the old Simple mode it replaced)
+  const applyMode = () => { document.documentElement.classList.toggle("big", !!settings.simple); if (typeof moveInk === "function") setTimeout(moveInk, 50); };
   applyMode();
   const money = (v) => !v ? "$0" : "$" + (v >= 100 ? Math.round(v).toLocaleString("en-AU") : v.toFixed(v >= 10 ? 0 : 2));
   const towing = (rig) => rig === "caravan" || rig === "camper";
@@ -4481,9 +4550,17 @@
     const nightsN = nightsList.reduce((a, n) => a + n.n, 0);
     return { f, live, price, fuel, nightsList, nightsN, camps, stays, daily, days, total: fuel + camps + stays + daily };
   }
+  // what's folded into Trip details, with the trip cost so it's worth opening
+  function paintTripMore() {
+    const el = $("#tripMoreSum"); if (!el || !plan) return;
+    const t = plan.picks.length ? tripCosts(plan) : null;
+    const txt = `${t ? `Trip cost about ${money(t.total)} · ` : ""}bookings, things to see, other ways to go`;
+    el.textContent = txt[0].toUpperCase() + txt.slice(1);
+  }
   function renderBudget() {
     const box = $("#tripBudget"); if (!box || !plan) return;
     const t = tripCosts(plan);
+    paintTripMore();
     if (!t || !plan.picks.length) { box.innerHTML = ""; return; }   // no nights away: the fuel cost shows on the day, and that's all it costs
     const fills = settings.tank ? t.f.litres / settings.tank : 0;
     const refreshN = plan.picks.filter((pk) => pk.refresh).length;
@@ -4814,7 +4891,9 @@
     renderAlerts(); renderItinerary();
   }
   function renderAlerts() {
-    const box = $("#tripAlerts"), p = plan; if (!box || !p) return;
+    // serious ones (fire, weather, low bridges, steep climbs) show above the nights; "all clear" sits in Trip details
+    const box = $("#tripAlerts"), top = $("#tripAlertsTop"), p = plan; if (!box || !p) return;
+    if (top) top.innerHTML = "";
     const a = p.alerts || {};
     if (a.loading) { box.innerHTML = `<div class="alerts"><p class="help"><span class="spinner"></span>Checking weather, fires and the road for your rig</p></div>`; return; }
     const items = [...(a.fires || []), ...(a.weather || [])].sort((x, y) => y.lvl - x.lvl);
@@ -4830,12 +4909,13 @@
     const row = (x) => `<details class="al lvl${x.lvl}"><summary><span class="al-ic">${x.icon}</span><b>${esc(x.title)}</b></summary><small>${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener">Details</a>` : ""}</small></details>`;
     const first = items.slice(0, 3), rest = items.slice(3);
     if (!items.length) { box.innerHTML = `<p class="road-ok">✅ Road check: no fire${a.weatherOk ? ", severe weather" : ""} or low bridge warnings found for your rig${a.weatherOk ? weatherCredit(p) : ""}</p>`; return; }
-    box.innerHTML = `<div class="alerts">
+    const html = `<div class="alerts">
       <div class="al-head"><b>${serious ? `${serious} thing${serious > 1 ? "s" : ""} to know` : "Road check: nothing serious found"}</b><span class="help">${a.weatherOk ? "Weather, fires and your rig" : "Fires and your rig"}</span></div>
       ${items.length ? first.map(row).join("") + (rest.length ? `<details class="al-more"><summary>${rest.length} more</summary>${rest.map(row).join("")}</details>` : "") : `<p class="help">No fires, low clearances${a.weatherOk ? " or severe weather" : ""} for your ${h} m rig.</p>`}
       <details class="al-more links"><summary>Road and fire updates</summary><p class="al-links">Road conditions: ${links || "check the state road authority"}<br>Fire warnings: ${fireLinks}</p></details>
       ${a.weatherOk ? weatherCredit(p) : ""}
     </div>`;
+    if (serious && top) { top.innerHTML = html; box.innerHTML = ""; } else box.innerHTML = html;
   }
   // Apple requires the Apple Weather mark and a link to its data sources wherever its weather is shown
   function weatherCredit(p) {
@@ -5342,7 +5422,7 @@
   function paintDrive() {
     const b = $("#driveBtn"), card = $("#stDrive");
     if (b) { b.hidden = !drive.supported; b.classList.toggle("is-drive", !!drive.on); b.setAttribute("aria-pressed", !!drive.on); }
-    if (card) { card.hidden = !drive.supported; card.querySelector("small").textContent = drive.on ? "On now. Camps, fuel and must-sees coming up show on your Lock Screen and CarPlay." : "See the camps, fuel and must-sees coming up on your Lock Screen and CarPlay."; }
+    if (card) { card.hidden = !drive.supported; const sm = card.querySelector("small"); if (sm) sm.textContent = drive.on ? "On" : ""; }
     if (journey) updateJourneyStats();
   }
   async function startDrive(quiet = false) {
@@ -5531,7 +5611,7 @@
   }
   function famInvite() {
     if (!famMe) return;
-    const text = `Follow my trips live 🚙 Watch here: https://gonelappin.au/family.html#${famMe.code}\nOr in the Camp Finder app: My stuff → Family, and type my code ${fmtCode(famMe.code)}`;
+    const text = `Follow my trips live 🚙 Watch here: https://gonelappin.au/family.html#${famMe.code}\nOr in the Camp Finder app, open Family sharing and type my code ${fmtCode(famMe.code)}`;
     if (navigator.share) navigator.share({ title: "Follow my trip", text }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); toast("Invite copied. Paste it in a text."); }
   }
@@ -5683,7 +5763,7 @@
   $("#view-saved").addEventListener("click", async (e) => {
     const t = e.target;
     try {
-      if (t.closest("#famOn") && !isPro()) { showPaywall("family", () => setView("saved")); return; }
+      if (t.closest("#famOn") && !isPro()) { showPaywall("family", () => { setView("saved"); setSeg("family"); }); return; }
       if (t.closest("#famOn")) { const n = ($("#famName")?.value || "").trim(); if (!n) { $("#famName").focus(); return toast("Add your name so family know it's you"); } t.closest("#famOn").disabled = true; await famTurnOn(n); renderFamily(); if (famMe) toast("Family sharing is on. Send them your code!"); return; }
       if (t.closest("#famInvite")) return famInvite();
       if (t.closest("#famPause")) { famMe.paused = !famMe.paused; store.set(FAM_ME, famMe); await famCloud()?.updateFamily(famMe, { paused: famMe.paused }); await famNative(); if (!famMe.paused) { famLastPos = 0; famPushFull(); if (me) famOnPos({ latitude: me.lat, longitude: me.lon, speed: 0 }); } renderFamily(); toast(famMe.paused ? "Paused: family can't see where you are" : "Sharing again"); return; }
@@ -5786,18 +5866,19 @@
     });
   }
 
-  // ---- My stuff: Saved / Badges / Journal
+  // ---- Me pages: trips and camps, journal and badges, family sharing (one page at a time, each with its own title)
+  const SEG_TITLE = { saved: "Trips and camps", journal: "Journal and badges", family: "Family sharing" };
   function setSeg(name) {
-    $$("#view-saved [data-seg]").forEach((b) => b.setAttribute("aria-selected", b.dataset.seg === name));
+    const badges = name === "badges"; if (badges) name = "journal";   // badges sit under the journal
+    if (!SEG_TITLE[name]) name = "saved";
     $$("#view-saved [data-pane]").forEach((p) => (p.hidden = p.dataset.pane !== name));
-    store.set("cf-seg", name);
-    if (name === "badges") renderBadges();
-    if (name === "journal") renderJournal();
+    $("#savedTitle").textContent = SEG_TITLE[name];
+    if (name === "journal") { renderJournal(); renderBadges(); }
     if (name === "family") { renderFamily(); if (famFollow.length) famRefresh(); }
     $("#sheetScroll").scrollTop = 0;
+    if (badges) setTimeout(() => $("#badgesH")?.scrollIntoView({ block: "start" }), 60);
   }
-  $("#view-saved .seg-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-seg]"); if (b) setSeg(b.dataset.seg); });
-  setTimeout(() => setSeg(store.get("cf-seg", "saved")), 0);
+  setTimeout(() => setSeg("saved"), 0);
 
   // ================================================================ badges
   const STATE_COL = { QLD: "#7A1F3D", NSW: "#4FA3D9", VIC: "#1F3B7A", TAS: "#2E6B43", SA: "#C8372D", WA: "#E3A21A", NT: "#B5582C", ACT: "#2F6FD6" };
@@ -6274,6 +6355,7 @@
   function renderVia() {
     const row = $("#viaRow");
     row.hidden = !viaStops.length;
+    paintOptsSum();
     // a picked route (its towns) is one chip, your own stops one each
     let routeChip = false;
     const chips = viaStops.map((v, k) => {
@@ -6321,7 +6403,15 @@
       </button>`;
     $("#tripGrid").innerHTML = T.filter((t) => !t.fourwd).map(card).join("");
     const g4 = $("#tripGrid4wd"); if (g4) g4.innerHTML = T.filter((t) => t.fourwd).map(card).join("");
+    $("#ideasMore").textContent = `See all ${T.length} trips`;
   }
+  // three ideas under the trip form; the rest (and the 4WD trips) behind one button
+  $("#ideasMore").addEventListener("click", (e) => {
+    const box = $("#planIdeas"), all = !box.classList.contains("all");
+    box.classList.toggle("all", all); $("#ideasAll").hidden = !all;
+    e.currentTarget.setAttribute("aria-expanded", all);
+    e.currentTarget.textContent = all ? "Show fewer trips" : `See all ${(window.CF_TRIPS || []).length} trips`;
+  });
   $("#tripGrid4wd")?.addEventListener("click", (e) => { const b = e.target.closest("[data-trip]"); if (b) openTrip(b.dataset.trip); });
   $("#tripGrid").addEventListener("click", (e) => { const b = e.target.closest("[data-trip]"); if (b) openTrip(b.dataset.trip); });
   function openTrip(id) {
@@ -6573,23 +6663,24 @@
     renderStateMaps(focus);
   }
   $("#offlinePill").addEventListener("click", openOffline);
-  $("#stOfflineOpen").addEventListener("click", openOffline);
   refreshOfflinePill();
 
   function openHelp() {
     showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">How to use Camp Finder</h2><p class="d-kind">Four easy steps</p>
       <ol class="help-list">
         <li><div><b>Type where you're starting and where you're going</b>Start typing a town and tap it in the list. Or tap "Use my location".</div></li>
-        <li><div><b>Choose how many nights, and what you're travelling with</b>Tent, caravan, motorhome and so on. We only pick camps that suit it.</div></li>
-        <li><div><b>Tap the big yellow "Find camps" button</b>You'll get one camp for each night, with photos, toilets, water and the price.</div></li>
-        <li><div><b>Tap "Start journey" when you leave</b>Then use the big buttons at the top for water, a dump point or to share where you are with family.</div></li>
+        <li><div><b>Choose how many nights</b>Tap Options to say what you're travelling with (tent, caravan, motorhome and so on), where you like to stay and what you must have.</div></li>
+        <li><div><b>Tap the big yellow "Find camps" button</b>You'll get one camp for each night. Not keen on one? Tap Change to pick another camp near it or stay an extra night.</div></li>
+        <li><div><b>Tap "Start journey" when you leave</b>The next turn shows at the top. Tap ⋯ for water, a dump point or fuel ahead, or to share where you are with family.</div></li>
       </ol>
-      <p class="help" style="margin-top:14px">Tap any camp to see photos and get directions. The ⚙️ Settings tab lets you make the text bigger with Simple mode.</p>
+      <p class="help" style="margin-top:14px">Tap any camp to see photos and Navigate. The Map tab shows the camps around you, and "Camp tonight" finds one you can reach before dark. Your saved trips, family sharing and settings are under Me.</p>
       <button class="cta" type="button" id="helpTour" style="width:100%;margin-top:14px">▶ Watch the tutorial</button>
-      <button class="btn" type="button" id="helpMode" style="width:100%;margin-top:8px">${settings.simple ? "Switch to Full mode" : "Switch to Simple mode (bigger and easier)"}</button>
+      <button class="btn" type="button" id="helpMode" style="width:100%;margin-top:8px;justify-content:center">${settings.simple ? "Go back to standard text size" : "Make text and buttons bigger"}</button>
+      <button class="btn line" type="button" id="helpFb" style="width:100%;margin-top:8px;justify-content:center">💬 Send feedback</button>
     </div>`);
     $("#helpTour").addEventListener("click", () => { closeDetail(); window.CFTour?.open(); });
-    $("#helpMode").addEventListener("click", () => { settings.simple = !settings.simple; saveSettings(); applyMode(); closeDetail(); toast(settings.simple ? "Simple mode on" : "Full mode on"); });
+    $("#helpMode").addEventListener("click", () => { settings.simple = !settings.simple; saveSettings(); applyMode(); closeDetail(); toast(settings.simple ? "Bigger text and buttons on" : "Standard text size"); });
+    $("#helpFb").addEventListener("click", () => openFeedback());
   }
   $("#helpBtn").addEventListener("click", openHelp);
 
@@ -6657,9 +6748,8 @@
     $("#stHeight").value = settings.height || RIG_HEIGHT[prefs.rig] || ""; $("#stLength").value = settings.length || "";
     $("#stDog").checked = !!settings.dog; $("#stCampAlerts").checked = !!settings.campAlerts;
     $("#stWelcomeEvery").checked = !!settings.welcomeAlways;
-    const mp = $(`#modePick input[value="${settings.simple ? "simple" : "full"}"]`); if (mp) mp.checked = true; $("#stAnim").checked = settings.anim; $("#stFollow").checked = settings.follow; $("#stSat").checked = settings.sat;
+    $("#stAnim").checked = settings.anim; $("#stFollow").checked = settings.follow; $("#stSat").checked = settings.sat;
     const C = window.CFCloud;
-    $("#stAccount").textContent = !C?.enabled ? "Accounts aren't switched on in this version." : C.signedIn() ? `Signed in as ${C.email()}.` : "Not signed in. Sign in to rate camps, post photos and keep your trips on every device.";
     const info = campDB.info();
     $("#stData").textContent = info ? `Camp database: ${info.count.toLocaleString("en-AU")} camps, updated ${new Date(info.built).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}. Updates download automatically each week.` : "";
     $("#stPrices").textContent = `Price guide for camps and stays updated ${PRICES.updated || "regularly"}. Fuel prices come live from the state government price schemes and Google Maps where available.`;
@@ -6683,14 +6773,10 @@
     $("#stFollow").addEventListener("change", (e) => { settings.follow = e.target.checked; saveSettings(); if (settings.follow) locate(() => setFollow(true)); else setFollow(false); });
     $("#stSat").addEventListener("change", (e) => { settings.sat = e.target.checked; saveSettings(); setMapMode(settings.sat ? "sat" : "map"); });
     $("#stWelcome").addEventListener("click", () => showWelcome());
-    $("#modePick").addEventListener("change", (e) => { settings.simple = e.target.value === "simple"; saveSettings(); applyMode(); toast(settings.simple ? "Simple mode: bigger and easier" : "Full mode: every feature"); });
     num("#stHeight", "height", 1.5, 4.6); num("#stLength", "length", 3, 30);
     $("#stDog").addEventListener("change", (e) => { settings.dog = e.target.checked; saveSettings(); toast(settings.dog ? "Dog mode on: plan a trip to see dog-friendly camps" : "Dog mode off"); });
     $("#stCampAlerts").addEventListener("change", (e) => { settings.campAlerts = e.target.checked; saveSettings(); });
     $("#stWelcomeEvery").addEventListener("change", (e) => { settings.welcomeAlways = e.target.checked; saveSettings(); });
-    $("#stGoAccount").addEventListener("click", () => setView("saved"));
-    $("#stFeedback").addEventListener("click", () => openFeedback());
-    $("#stFamily").addEventListener("click", () => { setView("saved"); setSeg("family"); });
     $("#stRedeem").addEventListener("click", (e) => redeemCode(e.currentTarget.querySelector("b")));
     $("#stPro").addEventListener("click", async () => {
       if (!isPro()) return showPaywall();
@@ -6708,6 +6794,36 @@
   })();
   if (settings.sat || prefs.mapMode === "sat") setMapMode("sat");
   if (store.get("cf-loc-ok", false)) { startTracking(); if (settings.follow) setFollow(true); }
+
+  // ---- Me: one labelled list for everything that's yours, plus the settings
+  function renderMe() {
+    const C = window.CFCloud, cloud = !!C?.enabled, signed = cloud && C.signedIn();
+    $("#meAcctName").textContent = !cloud ? "Your account" : signed ? (C.email() || "Signed in") : "Not signed in";
+    $("#meAcctSub").textContent = !cloud ? "Everything is kept on this phone" : signed ? "Account, privacy and terms" : "Keep your trips on every device";
+    $("#meAcctGo").hidden = signed || !cloud;
+    const trips = store.get("cf-trips", []).length, camps = store.get("cf-camps", []).length;
+    $("#meSavedN").textContent = [trips && `${trips} trip${trips > 1 ? "s" : ""}`, camps && `${camps} camp${camps > 1 ? "s" : ""}`].filter(Boolean).join(", ");
+    const earned = (badgeState.list || []).filter((b) => b.earned).length;
+    $("#meBadgeN").textContent = earned ? `${earned} badge${earned > 1 ? "s" : ""} earned` : "";
+    $("#meFamN").textContent = famMe ? (famMe.paused ? "Paused" : "On: family can see you") : "Off";
+    const car = settings.model ? `${settings.make === "Other" ? "" : settings.make + " "}${settings.model}` : "";
+    $("#meCarN").textContent = [car, rigLabel(prefs.rig)].filter(Boolean).join(", ");
+    $("#meBig").checked = !!settings.simple;
+    try { const m = [...mapsState.have.keys()].map((id) => stateMapById(id)?.short).filter(Boolean); $("#meOffN").textContent = m.length ? `${m.join(", ")} saved` : ""; } catch { /* maps not listed yet */ }
+    paintPro();
+  }
+  $("#view-me").addEventListener("click", (e) => {
+    const r = e.target.closest("[data-me]"); if (!r) return;
+    const k = r.dataset.me;
+    if (k === "saved" || k === "journal" || k === "family") { setView("saved"); setSeg(k); }
+    else if (k === "offline") openOffline();
+    else if (k === "settings") setView("settings");
+    else if (k === "account") setView("account");
+    else if (k === "help") openHelp();
+    // drive, pro and redeem keep the handlers they had as Settings cards
+  });
+  $("#meAcct").addEventListener("click", () => { setView("account"); if (window.CFCloud?.enabled && !window.CFCloud.signedIn()) setTimeout(() => $("#acctEmail")?.focus(), 300); });
+  $("#meBig").addEventListener("change", (e) => { settings.simple = e.target.checked; saveSettings(); applyMode(); toast(settings.simple ? "Bigger text and buttons on" : "Standard text size"); });
 
   // ---- sliding tab indicator
   function moveInk() {
@@ -6799,6 +6915,9 @@
       }
     };
     slides.forEach((s) => s.classList.remove("seen"));
+    // the real number of camps on this phone (the weekly update changes it), or no number at all
+    const cnt = $(".am-count b"), n = campDB.info()?.count;
+    if (cnt) { if (n) cnt.dataset.count = n; cnt.closest(".am-count").hidden = !n; }
     track.onscroll = () => { clearTimeout(track._t); track._t = setTimeout(mark, 60); };
     setTimeout(mark, 30);
     const done = async () => {

@@ -74,6 +74,17 @@ Refunds: https://gonelappin.au/refunds.html
 
 Camp and track details come from OpenStreetMap, Queensland Parks and Australian government open data, and other travellers. Camps close, tracks change and rules vary, so always check signs, tides, permits and local rules.
 
+## What's new (1.0.6, build 30: draft, not submitted)
+• A simpler Camp Finder, with three tabs: Trip, Map and Me.
+• Your trip now shows your nights first: where you'll sleep, how far you drive that day and the price. Not keen on a camp? Tap Change on that night to pick another one nearby or stay an extra night.
+• Costs, bookings, things to see and other ways to go are together under Trip details.
+• What you're towing, where you like to stay and your must-haves are under Options on the trip form, with a one-line summary of what's set.
+• Each camp has one Navigate button and a Save button. Telling other travellers it's busy, closed or a different price is under "Tell others how it is".
+• The Map tab has Camp tonight at the top and three simple filters, with the rest under More filters.
+• Me has your saved trips and camps, journal and badges, family sharing, maps for no signal and settings, all in one list.
+• Simple mode is now a "Bigger text and buttons" switch in Me.
+• A shorter tutorial to match.
+
 ## What's new (1.0.5)
 • A simpler, calmer Camp Finder. Start a journey and you get a proper driving screen: the next turn at the top, where you're headed and when you'll get there at the bottom, and nothing else in the way of the map. Fuel, water, dump points, your trip plan and sharing wait behind one button.
 • Your route shows in green, and the roads you've already driven turn light green.
@@ -106,10 +117,10 @@ Camp and track details come from OpenStreetMap, Queensland Parks and Australian 
 First release. Tell us what's missing with the Send feedback button in Settings.
 
 ## App Review notes
-(As entered in App Store Connect for 1.0.5. "Sign-in required" is off: no demo account is given, because everything except adding camps, rating, uploading photos and family sharing works without one. If Apple asks for one, Will sets a password for review@gonelappin.au in Supabase and enters it himself.)
+(As entered in App Store Connect for 1.0.5. For 1.0.6 the menus moved: change "Settings > Get Camp Finder Pro" to "Me > Get Camp Finder Pro", and "Settings > Drive mode and CarPlay" to "Me > Drive mode and CarPlay". The text below already has the 1.0.6 paths. "Sign-in required" is off: no demo account is given, because everything except adding camps, rating, uploading photos and family sharing works without one. If Apple asks for one, Will sets a password for review@gonelappin.au in Supabase and enters it himself.)
 Camp Finder works fully without an account: plan a trip (e.g. "Bundaberg" to "Cairns"), explore camps on the map, try Camp tonight, and open the map button (top right) to choose what's shown on the map.
-Camp Finder Pro (auto-renewing subscription, monthly au.com.gonelappin.campfinder.pro.monthly and yearly au.com.gonelappin.campfinder.pro.yearly, 7-day free trial, plus a one-off non-consumable "Pro forever" au.com.gonelappin.campfinder.pro.lifetime): tap any 4WD track in the map menu, the "See Google photos and reviews with Pro" tile in any camp's photos, or Settings > Get Camp Finder Pro, to see the subscription screen with prices, the auto-renew terms, Terms of Use, Privacy Policy and Refund policy links, and Restore purchases. An account is only needed to add camps, rate them, upload photos and share your location with family.
-Drive mode (new in 1.0.5): start a journey from a planned trip (Drive mode turns on with it), or go to Settings > Drive mode and CarPlay > Start Drive mode. While it's on, the app keeps location updates running so its Live Activity shows the next camp, fuel station and attraction ahead and gives heads-ups as the driver gets close. It switches off when the user taps Stop, ends the journey, or has been parked for 45 minutes. Camp Finder does not use a CarPlay entitlement: the Live Activity and the Near me widget appear in CarPlay through the standard iOS 26 support for Live Activities and widgets.
+Camp Finder Pro (auto-renewing subscription, monthly au.com.gonelappin.campfinder.pro.monthly and yearly au.com.gonelappin.campfinder.pro.yearly, 7-day free trial, plus a one-off non-consumable "Pro forever" au.com.gonelappin.campfinder.pro.lifetime): tap any 4WD track in the map menu, the "See Google photos and reviews with Pro" tile in any camp's photos, or Me > Get Camp Finder Pro, to see the subscription screen with prices, the auto-renew terms, Terms of Use, Privacy Policy and Refund policy links, and Restore purchases. An account is only needed to add camps, rate them, upload photos and share your location with family.
+Drive mode (new in 1.0.5): start a journey from a planned trip (Drive mode turns on with it), or go to Me > Drive mode and CarPlay > Start Drive mode. While it's on, the app keeps location updates running so its Live Activity shows the next camp, fuel station and attraction ahead and gives heads-ups as the driver gets close. It switches off when the user taps Stop, ends the journey, or has been parked for 45 minutes. Camp Finder does not use a CarPlay entitlement: the Live Activity and the Near me widget appear in CarPlay through the standard iOS 26 support for Live Activities and widgets.
 User-generated content (new in 1.0.5): every traveller photo and review has a flag button. "Report" sends it to us (photos and camps are hidden automatically after 3 reports, and we check every report), and "Hide this traveller" hides everything from that person on this phone. Users agree to the terms of use (https://gonelappin.au/terms.html) when they sign in.
 Background location: used only while the user has started a journey (to record the route and give "last fuel" alerts), turned on Drive mode, or turned on Family sharing (so family they invited can see where they are). All are started by the user and can be stopped at any time; the blue location indicator is shown.
 Microphone/speech: voice search when the user taps the microphone.

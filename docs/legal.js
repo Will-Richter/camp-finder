@@ -1,5 +1,5 @@
 /* Camp Finder's legal pages: terms, privacy, cookies, refunds, and data and software credits. Shown in the app
- * (Settings → Legal) and built into gonelappin.au by tools/build_site.mjs, so both always say the same thing.
+ * (Me → Account, privacy and terms) and built into gonelappin.au by tools/build_site.mjs, so both always say the same thing.
  * Plain-English drafts written to Australian law as of November 2026. Have a lawyer look over them. */
 (() => {
   const B = {
@@ -32,7 +32,7 @@ ${who}
 <p>Set up your trip before you drive. Don't handle your phone while driving, and follow the road rules about phone use where you are. Turn-by-turn directions don't know about every closure, roadwork or restriction, and they don't account for towing, unsealed roads or flooding. In an emergency call 000.</p>
 
 <h3>Your account</h3>
-<p>You can use most of the app without an account. If you make one, keep access to your email secure and don't share your account. You can delete your account at any time in the app (My stuff, then Saved, then Delete account).</p>
+<p>You can use most of the app without an account. If you make one, keep access to your email secure and don't share your account. You can delete your account at any time in the app: open your account and tap Delete account.</p>
 
 <h3>What you share with other travellers</h3>
 <p>When you add a camp, a photo, a rating, a review, a check-in or a report, other travellers can see it. You confirm that it's honest and based on your own experience, and that you took any photo you add, or have the right to share it.</p>
@@ -48,7 +48,7 @@ ${who}
 <ul>
 <li><b>Free trial.</b> New subscribers may get a free trial. If you don't cancel at least 24 hours before it ends, the subscription starts and you're charged.</li>
 <li><b>Renewal.</b> Subscriptions renew automatically at the same price unless you cancel at least 24 hours before the end of the current period. Your Apple ID is charged within 24 hours before the period ends.</li>
-<li><b>Cancelling.</b> Cancel any time in the app (Settings, then tap Camp Finder Pro), or in your iPhone's Settings → your name → Subscriptions. Pro stays on until the end of the period you've paid for.</li>
+<li><b>Cancelling.</b> Cancel any time from Camp Finder Pro in the app, or in your iPhone's Settings → your name → Subscriptions. Pro stays on until the end of the period you've paid for.</li>
 <li><b>Pro forever</b> is paid once, doesn't renew, and stays with your Apple ID for as long as Camp Finder is offered. Restore it on a new phone with Restore purchases.</li>
 <li><b>Tester and gift codes</b> are redeemed with Apple and give Pro for the time shown on the code.</li>
 </ul>
@@ -141,7 +141,7 @@ ${who}
 <li>Feedback: as long as we need it to answer you and fix the problem, unless you ask us to delete it sooner.</li>
 <li>Copies in our database provider's backups are removed when those backups expire.</li>
 </ul>
-<p>When you delete your account (My stuff, then Saved, then Delete account), we delete your account, ratings, reviews, check-ins, signal reports, photos, trip notes and bookings, and sharing. Camps you've added stay for other travellers but are no longer linked to you, and AdBlue reports (which only say whether a servo has AdBlue) stay without your name. You can also email us to delete your account.</p>
+<p>When you delete your account (open your account in the app and tap Delete account), we delete your account, ratings, reviews, check-ins, signal reports, photos, trip notes and bookings, and sharing. Camps you've added stay for other travellers but are no longer linked to you, and AdBlue reports (which only say whether a servo has AdBlue) stay without your name. You can also email us to delete your account.</p>
 
 <h3>Keeping it safe</h3>
 <p>Information is sent over encrypted connections and our database only lets each person see and change their own private information. No system is perfectly secure, but if a data breach is likely to cause you serious harm we'll tell you and the Office of the Australian Information Commissioner as soon as we can.</p>
@@ -215,7 +215,7 @@ ${who}
 
 <h3>Cancelling a subscription</h3>
 <ul>
-<li>Cancel any time in the app (Settings, then tap Camp Finder Pro) or in your iPhone's Settings → your name → Subscriptions.</li>
+<li>Cancel any time from Camp Finder Pro in the app, or in your iPhone's Settings → your name → Subscriptions.</li>
 <li>Cancel a free trial at least 24 hours before it ends and you won't be charged.</li>
 <li>When you cancel, Pro stays on until the end of the period you've paid for, and you won't be charged again.</li>
 </ul>

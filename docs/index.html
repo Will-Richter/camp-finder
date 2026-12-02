@@ -30,6 +30,9 @@
     <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/></symbol>
     <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></symbol>
     <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -101,7 +104,7 @@
     <div class="sp-brand">
       <small class="sp-kicker">GONE LAPPIN'</small>
       <h1 class="sp-word" aria-label="Camp Finder"><span>C</span><span>a</span><span>m</span><span>p</span><span class="sp-sp"> </span><span>F</span><span>i</span><span>n</span><span>d</span><span>e</span><span>r</span></h1>
-      <p class="sp-tag">Every free camp around Australia</p>
+      <p class="sp-tag">Free camps around Australia</p>
     </div>
   </div>
 </div>
@@ -142,7 +145,7 @@
         <i style="--x:75%;--y:62%;--d:.75s"></i><i style="--x:28%;--y:72%;--d:.95s" class="rest"></i><i style="--x:84%;--y:38%;--d:1.15s"></i>
         <div class="am-count"><b data-count="10061">0</b><span>camps built in</span></div>
       </div>
-      <h2>Every free camp, in your pocket</h2>
+      <h2>Free camps, in your pocket</h2>
       <p>Free camps, caravan parks, rest areas, boat ramps and dump points across Australia. They're stored on your phone, so they work with no signal.</p>
     </section>
     <section class="wl-slide">
@@ -178,11 +181,11 @@
     </section>
     <section class="wl-slide">
       <div class="wl-art art-mode" aria-hidden="true"><div class="am-big">Aa</div><div class="am-small">Aa</div></div>
-      <h2>How would you like it?</h2>
-      <p>You can change this any time in Settings.</p>
+      <h2>How big do you like the text?</h2>
+      <p>You can change this any time in Me.</p>
       <div class="wl-mode" id="wlMode">
-        <label><input type="radio" name="wlmode" value="simple"><span><b>Simple</b><small>Bigger text and buttons, just the essentials</small></span></label>
-        <label><input type="radio" name="wlmode" value="full" checked><span><b>Full</b><small>Every feature: budgets, rig checks, alerts and more</small></span></label>
+        <label><input type="radio" name="wlmode" value="full" checked><span><b>Standard</b><small>The usual size</small></span></label>
+        <label><input type="radio" name="wlmode" value="simple"><span><b>Bigger</b><small>Bigger text and buttons, easier to read and tap</small></span></label>
       </div>
     </section>
   </div>
@@ -325,12 +328,7 @@
           </ol>
         </div>
         <form id="planForm" autocomplete="off" novalidate>
-          <div class="title-row"><h1 class="title">Where are you headed?</h1><button type="button" class="help-btn" id="helpBtn" aria-label="How to use Camp Finder">?</button></div>
-
-          <div class="quick-row">
-            <button type="button" class="tonight-btn" id="tonightBtn"><span class="tb-ic">🏕️</span><span><b>Camp tonight</b><small>Good camps near you, right now</small></span></button>
-            <button type="button" class="mic-btn" id="micBtn" aria-label="Search by voice"><svg viewBox="0 0 24 24" class="ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span>Say it</span></button>
-          </div>
+          <div class="title-row"><h1 class="title">Where are you headed?</h1><button type="button" class="mic-btn" id="micBtn" aria-label="Say it: search by voice"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span>Say it</span></button><button type="button" class="help-btn" id="helpBtn" aria-label="How to use Camp Finder">?</button></div>
           <div class="voice-inline" id="voiceInline" hidden aria-live="polite">
             <div class="vc-orb"><span></span><span></span><svg viewBox="0 0 24 24" class="ic"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></div>
             <div class="vc-body">
@@ -368,16 +366,7 @@
             <label><input type="radio" name="tripType" value="ret" id="retTrip"><span>↩ Return trip</span></label>
           </div>
           <div class="via-row" id="viaRow" hidden></div>
-          <div class="add-stop">
-            <button type="button" class="add-stop-btn" id="addStopBtn"><svg class="ic sm"><use href="#i-plus"/></svg>Places you want to stop at on the way</button>
-            <div class="place add-stop-field" id="addStopField" hidden>
-              <label class="sr" for="stopIn">Add a stop</label>
-              <input id="stopIn" type="text" placeholder="e.g. Uluru, Kings Canyon, a mate's place"><button type="button" class="clear-x" data-clear="stopIn" aria-label="Clear">✕</button>
-              <ul class="suggest" id="stopIn-suggest" role="listbox" hidden></ul>
-              <p class="help">Pick from the list. Add as many as you like; we'll route you through them in order of the trip.</p>
-            </div>
-          </div>
-          <button type="button" class="try-example" id="tryExample" data-adv>Try an example: Bundaberg to Agnes Water</button>
+          <button type="button" class="try-example" id="tryExample">Try an example: Bundaberg to Agnes Water</button>
           <div class="group">
             <div class="group-row">
               <div>
@@ -427,42 +416,58 @@
             <p class="ret-sum" id="retSum"></p>
           </div>
 
-          <div class="group" data-adv>
-            <div class="group-row">
-              <div><label class="label" for="leaveDate">Leaving</label><div class="help">Used for the weather on each night</div></div>
-              <input type="date" id="leaveDate" class="date-in">
-            </div>
-          </div>
+          <!-- everything else about the trip waits behind one "Options" row, with a one-line summary of what's set -->
+          <details class="plan-opts" id="planOpts">
+            <summary><span class="po-txt"><b>Options</b><small id="planOptsSum"></small></span><svg class="ic sm po-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+            <div class="po-body">
+              <fieldset class="group">
+                <legend class="label">Travelling with</legend>
+                <div class="rigs" id="rigs"></div>
+                <label class="switch fourwd-sw"><span><b>🛞 4WD: tracks and beaches</b><small>Route along 4WD tracks, beach runs and outback tracks where they're the way through. High-clearance 4WD only.</small></span><input type="checkbox" id="fourwd"><i></i></label>
+              </fieldset>
 
-          <fieldset class="group">
-            <legend class="label">Travelling with</legend>
-            <div class="rigs" id="rigs"></div>
-            <label class="switch fourwd-sw"><span><b>🛞 4WD: tracks and beaches</b><small>Route along 4WD tracks, beach runs and outback tracks where they're the way through. High-clearance 4WD only.</small></span><input type="checkbox" id="fourwd"><i></i></label>
-          </fieldset>
+              <fieldset class="group">
+                <legend class="label">Where to stay</legend>
+                <div class="seg stay-seg" id="costSeg">
+                  <label><input type="radio" name="cost" value="free"><span>Free camps</span></label>
+                  <label><input type="radio" name="cost" value="cheap" checked><span>Free first</span></label>
+                  <label><input type="radio" name="cost" value="parks"><span>Caravan parks</span></label>
+                  <label><input type="radio" name="cost" value="any"><span>Anything</span></label>
+                </div>
+                <p class="help" id="costHelp">Free camps where there are good ones, paid camps and caravan parks where there aren't.</p>
+              </fieldset>
 
-          <fieldset class="group">
-            <legend class="label">Where to stay</legend>
-            <div class="seg stay-seg" id="costSeg">
-              <label><input type="radio" name="cost" value="free"><span>Free camps</span></label>
-              <label><input type="radio" name="cost" value="cheap" checked><span>Free first</span></label>
-              <label><input type="radio" name="cost" value="parks"><span>Caravan parks</span></label>
-              <label><input type="radio" name="cost" value="any"><span>Anything</span></label>
-            </div>
-            <p class="help" id="costHelp">Free camps where there are good ones, paid camps and caravan parks where there aren't.</p>
-          </fieldset>
+              <fieldset class="group">
+                <legend class="label">Must have</legend>
+                <div class="amen-pick" id="planWants"></div>
+              </fieldset>
 
-          <fieldset class="group" data-adv>
-            <legend class="label">Must have</legend>
-            <div class="amen-pick" id="planWants"></div>
-          </fieldset>
+              <div class="group add-stop">
+                <button type="button" class="add-stop-btn" id="addStopBtn"><svg class="ic sm"><use href="#i-plus"/></svg>Places you want to stop at on the way</button>
+                <div class="place add-stop-field" id="addStopField" hidden>
+                  <label class="sr" for="stopIn">Add a stop</label>
+                  <input id="stopIn" type="text" placeholder="e.g. Uluru, Kings Canyon, a mate's place"><button type="button" class="clear-x" data-clear="stopIn" aria-label="Clear">✕</button>
+                  <ul class="suggest" id="stopIn-suggest" role="listbox" hidden></ul>
+                  <p class="help">Pick from the list. Add as many as you like; we'll route you through them in order of the trip.</p>
+                </div>
+              </div>
 
-          <details class="more" id="moreOpts" data-adv>
-            <summary>How far off the highway <span id="detourShown">15 km</span><svg class="ic sm"><use href="#i-chev"/></svg></summary>
-            <div class="seg" id="detourSeg">
-              <label><input type="radio" name="detour" value="5000"><span>5 km</span></label>
-              <label><input type="radio" name="detour" value="15000" checked><span>15 km</span></label>
-              <label><input type="radio" name="detour" value="30000"><span>30 km</span></label>
-              <label><input type="radio" name="detour" value="50000"><span>50 km</span></label>
+              <div class="group">
+                <div class="group-row">
+                  <div><label class="label" for="leaveDate">Leaving</label><div class="help">Used for the weather on each night</div></div>
+                  <input type="date" id="leaveDate" class="date-in">
+                </div>
+              </div>
+
+              <fieldset class="group">
+                <legend class="label">How far off the highway <span id="detourShown" class="sr">15 km</span></legend>
+                <div class="seg" id="detourSeg">
+                  <label><input type="radio" name="detour" value="5000"><span>5 km</span></label>
+                  <label><input type="radio" name="detour" value="15000" checked><span>15 km</span></label>
+                  <label><input type="radio" name="detour" value="30000"><span>30 km</span></label>
+                  <label><input type="radio" name="detour" value="50000"><span>50 km</span></label>
+                </div>
+              </fieldset>
             </div>
           </details>
 
@@ -472,6 +477,18 @@
           </div>
         </form>
 
+        <!-- Ready-made trips (they used to have their own Discover tab): three, and the rest behind "See all trips" -->
+        <section class="plan-ideas" id="planIdeas" aria-labelledby="ideasH">
+          <h2 class="h2" id="ideasH">Ideas for a trip</h2>
+          <div class="trip-grid" id="tripGrid"></div>
+          <button type="button" class="btn line ideas-more" id="ideasMore" aria-expanded="false" aria-controls="tripGrid ideasAll">See all trips</button>
+          <div id="ideasAll" hidden>
+            <h2 class="h2">🛞 4WD trips <i class="pro-tag" data-pro-tag>PRO</i></h2>
+            <p class="help">The big off-road trips, planned along the tracks. Turn the tracks on from the map button.</p>
+            <div class="trip-grid" id="tripGrid4wd"></div>
+          </div>
+        </section>
+
         <!-- PLAN: results -->
         <div id="results" hidden>
           <div class="res-head">
@@ -480,36 +497,49 @@
               <h1 class="title sm" id="tripTitle"></h1>
               <p class="res-sum" id="tripMeta"></p>
             </div>
-            <div class="res-btns">
-              <button class="icon-btn" id="offlineTrip" type="button" aria-label="Download this trip for offline use"><svg class="ic"><use href="#i-download"/></svg></button>
-              <button class="icon-btn" id="sharePlan" type="button" aria-label="Send this trip plan to someone"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <button class="icon-btn" id="saveTrip" type="button" aria-label="Save trip"><svg class="ic"><use href="#i-bookmark"/></svg></button>
-            </div>
+            <button class="btn line save-trip" id="saveTrip" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-bookmark"/></svg><span>Save</span></button>
           </div>
           <p class="offline-note" id="tripOffline" hidden></p>
           <button class="cta start-journey" type="button" id="startJourney"><svg class="ic"><use href="#i-nav"/></svg>Start journey</button>
-          <div class="other-route-row">
-            <button class="btn other-route" type="button" id="otherRoute"><svg class="ic sm"><use href="#i-route"/></svg>Route options</button>
-            <button class="btn other-route" type="button" id="otherRouteHome" hidden><svg class="ic sm"><use href="#i-route"/></svg>Routes home</button>
-          </div>
-          <div class="need-row" id="needRow">
-            <button type="button" class="chip" data-need="water">💧 Need water</button>
-            <button type="button" class="chip" data-need="dump">🚐 Dump point</button>
-            <button type="button" class="chip" data-need="fuel">⛽ Fuel</button>
-          </div>
-          <div id="tripAlerts"></div>
-          <div id="tripBudget"></div>
-          <div id="tripExtras"></div>
-          <ol class="itinerary" id="nightList"></ol>
-          <details class="along" id="alongWrap" data-adv>
-            <summary><span>Every camp on this route</span><span class="count" id="alongCount">0</span><svg class="ic sm"><use href="#i-chev"/></svg></summary>
-            <ul class="list" id="alongList"></ul>
+          <!-- warnings that matter (fire, a fuel gap you can't cover) stay in view; everything else is in Trip details -->
+          <div class="trip-warn"><ul class="itinerary" id="tripFuelWarn"></ul><div id="tripAlertsTop"></div></div>
+          <!-- your nights come first: where you'll sleep, how far, the price, and one Change button each -->
+          <ol class="itinerary nights" id="nightList"></ol>
+          <details class="trip-more" id="tripMore">
+            <summary><span class="po-txt"><b>Trip details</b><small id="tripMoreSum">Costs, bookings, things to see, other ways to go</small></span><svg class="ic sm po-chev" aria-hidden="true"><use href="#i-chev"/></svg></summary>
+            <div class="tm-body">
+              <div id="tripBudget"></div>
+              <div class="tm-acts">
+                <div class="other-route-row">
+                  <button class="btn line other-route" type="button" id="otherRoute"><svg class="ic sm"><use href="#i-route"/></svg>Route options</button>
+                  <button class="btn line other-route" type="button" id="otherRouteHome" hidden><svg class="ic sm"><use href="#i-route"/></svg>Routes home</button>
+                </div>
+                <button class="btn line" id="offlineTrip" type="button"><svg class="ic sm" aria-hidden="true"><use href="#i-download"/></svg>Download for no signal</button>
+                <button class="btn line" id="sharePlan" type="button"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Send to someone</button>
+              </div>
+              <ul class="itinerary" id="tripSee"></ul>
+              <div class="tm-need">
+                <p class="label">Near your route</p>
+                <div class="need-row" id="needRow">
+                  <button type="button" class="chip" data-need="water">💧 Water</button>
+                  <button type="button" class="chip" data-need="dump">🚐 Dump point</button>
+                  <button type="button" class="chip" data-need="fuel">⛽ Fuel</button>
+                </div>
+              </div>
+              <div id="tripAlerts"></div>
+              <div id="tripExtras"></div>
+              <details class="along" id="alongWrap">
+                <summary><span>All camps along this route</span><span class="count" id="alongCount">0</span><svg class="ic sm"><use href="#i-chev"/></svg></summary>
+                <ul class="list" id="alongList"></ul>
+              </details>
+            </div>
           </details>
         </div>
       </div>
 
-      <!-- EXPLORE -->
+      <!-- MAP: the camps around you, and Camp tonight -->
       <div id="view-explore" class="view" hidden>
+        <button type="button" class="tonight-btn" id="tonightBtn"><span class="tb-ic" aria-hidden="true">🌙</span><span><b>Camp tonight</b><small>Good camps you can reach before dark</small></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
         <h1 class="title">Camps near here</h1>
         <div class="search place">
           <svg class="ic"><use href="#i-search"/></svg>
@@ -517,31 +547,46 @@
           <input id="exploreSearch" type="text" placeholder="Search a town or area">
           <ul class="suggest" id="exploreSearch-suggest" role="listbox" hidden></ul>
         </div>
-        <div class="pills" id="explorePills" role="group" aria-label="Filters"></div>
+        <div class="ex-filters" id="explorePills" role="group" aria-label="Filters"></div>
         <div id="exploreRule"></div>
         <div class="status-row"><p class="status" id="exploreCount"></p><button class="btn line small-btn" type="button" id="offlineArea" hidden>Download area</button></div>
         <ul class="list" id="exploreList"></ul>
       </div>
 
-      <!-- DISCOVER -->
-      <div id="view-discover" class="view" hidden>
-        <h1 class="title">Discover</h1>
-        <p class="help">Australia's favourite road trips, ready to plan in one tap.</p>
-        <div class="trip-grid" id="tripGrid"></div>
-        <h2 class="h2" style="margin-top:22px">🛞 4WD tracks <i class="pro-tag" data-pro-tag>PRO</i></h2>
-        <p class="help">The big off-road trips, planned along the tracks. Turn the tracks on from the map button.</p>
-        <div class="trip-grid" id="tripGrid4wd"></div>
+      <!-- ME: everything that's yours, plus the settings, in one labelled list -->
+      <div id="view-me" class="view" hidden>
+        <h1 class="title">Me</h1>
+        <button type="button" class="me-acct" id="meAcct">
+          <span class="ma-ic" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></span>
+          <span class="ma-txt"><b id="meAcctName">Not signed in</b><small id="meAcctSub">Keep your trips on every device</small></span>
+          <span class="ma-go" id="meAcctGo">Sign in</span>
+        </button>
+        <h2 class="me-h" id="meH1">Saved</h2>
+        <div class="me-list" role="group" aria-labelledby="meH1">
+          <button type="button" class="me-row" data-me="saved"><span>Trips and camps</span><small id="meSavedN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="journal"><span>Journal and badges</span><small id="meBadgeN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        </div>
+        <h2 class="me-h" id="meH2">On the road</h2>
+        <div class="me-list" role="group" aria-labelledby="meH2">
+          <button type="button" class="me-row" data-me="family"><span>Family sharing</span><small id="meFamN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="drive" id="stDrive" hidden><span>Drive mode and CarPlay</span><small id="meDriveN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="offline"><span>Maps for no signal</span><small id="meOffN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        </div>
+        <h2 class="me-h" id="meH3">Settings</h2>
+        <div class="me-list" role="group" aria-labelledby="meH3">
+          <button type="button" class="me-row" data-me="settings"><span>Your car, rig and budget</span><small id="meCarN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <label class="me-row me-sw"><span>Bigger text and buttons</span><input type="checkbox" id="meBig" role="switch"><i aria-hidden="true"></i></label>
+          <button type="button" class="me-row two" data-me="pro" id="stPro"><span class="mr-txt"><b>Get Camp Finder Pro</b><small>7 days free for new subscribers</small></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="redeem" id="stRedeem" hidden><span><b>Redeem a code</b></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="help"><span>Help and feedback</span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="account"><span>Account, privacy and terms</span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+        </div>
       </div>
 
-      <!-- SAVED -->
+      <!-- Me: trips and camps, journal and badges, family sharing -->
       <div id="view-saved" class="view" hidden>
-        <h1 class="title">My stuff</h1>
-        <div class="seg-tabs" role="tablist" aria-label="My stuff">
-          <button type="button" role="tab" data-seg="saved" aria-selected="true">🔖 Saved</button>
-          <button type="button" role="tab" data-seg="badges" aria-selected="false">🏅 Badges</button>
-          <button type="button" role="tab" data-seg="journal" aria-selected="false">📔 Journal</button>
-          <button type="button" role="tab" data-seg="family" aria-selected="false">👨‍👩‍👧 Family</button>
-        </div>
+        <button type="button" class="me-back" data-me-back><svg class="ic sm" aria-hidden="true"><use href="#i-back"/></svg>Me</button>
+        <h1 class="title" id="savedTitle">Trips and camps</h1>
         <section class="seg-pane" data-pane="saved">
           <h2 class="h2">Trips</h2>
           <ul class="list" id="savedTrips"></ul>
@@ -550,38 +595,24 @@
           <h2 class="h2">Camps you've added</h2>
           <ul class="list" id="mineCamps"></ul>
           <button class="btn" type="button" id="addFromSaved"><svg class="ic"><use href="#i-plus"/></svg>Add a camp</button>
-          <h2 class="h2">Offline downloads</h2>
+          <h2 class="h2">Downloaded for no signal</h2>
           <ul class="list" id="offlinePacks"></ul>
-          <div id="accountBox" style="margin-top:22px"></div>
         </section>
-        <section class="seg-pane" data-pane="badges" hidden>
+        <section class="seg-pane" data-pane="journal" hidden>
+          <p class="help" style="margin-top:4px">Every journey you start is recorded here with your notes and photos. Open one to make a trip video.</p>
+          <ul class="list" id="journalList"></ul>
+          <h2 class="h2" id="badgesH">Badges</h2>
           <div id="badgeBox" class="badge-box"></div>
         </section>
         <section class="seg-pane" data-pane="family" hidden>
           <div id="famBox"></div>
         </section>
-        <section class="seg-pane" data-pane="journal" hidden>
-          <p class="help" style="margin-top:4px">Every journey you start is recorded here with your notes and photos. Open one to make a trip video.</p>
-          <ul class="list" id="journalList"></ul>
-        </section>
       </div>
 
-      <!-- SETTINGS -->
+      <!-- Me: your car, rig and budget -->
       <div id="view-settings" class="view" hidden>
-        <h1 class="title">Settings</h1>
-        <button type="button" class="fb-card pro-card" id="stPro"><span class="fb-ic" aria-hidden="true">⭐</span><span><b>Get Camp Finder Pro</b><small>Google photos and reviews, 4WD tracks, all of Australia offline and more. 7 days free for new subscribers.</small></span><svg class="ic sm"><use href="#i-chev"/></svg></button>
-        <button type="button" class="fb-card drive-card" id="stDrive" hidden><span class="fb-ic" aria-hidden="true">🚙</span><span><b>Drive mode and CarPlay</b><small>See the camps, fuel and must-sees coming up on your Lock Screen and CarPlay.</small></span><svg class="ic sm"><use href="#i-chev"/></svg></button>
-        <button type="button" class="fb-card" id="stRedeem" hidden><span class="fb-ic" aria-hidden="true">🎟️</span><span><b>Redeem a code</b><small>Got a tester or gift code for Camp Finder Pro? Enter it here.</small></span><svg class="ic sm"><use href="#i-chev"/></svg></button>
-        <button type="button" class="fb-card fam-set" id="stFamily"><span class="fb-ic" aria-hidden="true">👨‍👩‍👧</span><span><b>Family sharing</b><small>Let family watch your trip live, or follow theirs.</small></span><svg class="ic sm"><use href="#i-chev"/></svg></button>
-        <button type="button" class="fb-card" id="stFeedback"><span class="fb-ic" aria-hidden="true">💬</span><span><b>Send feedback</b><small>Found a bug, a wrong camp or got an idea? Tell us.</small></span><svg class="ic sm"><use href="#i-chev"/></svg></button>
-
-        <section class="set-card mode-card">
-          <h2 class="set-h">How would you like the app?</h2>
-          <div class="mode-pick" id="modePick">
-            <label><input type="radio" name="mode" value="simple"><span><b>Simple</b><small>Bigger text and buttons, just the essentials</small></span></label>
-            <label><input type="radio" name="mode" value="full"><span><b>Full</b><small>Every feature and setting</small></span></label>
-          </div>
-        </section>
+        <button type="button" class="me-back" data-me-back><svg class="ic sm" aria-hidden="true"><use href="#i-back"/></svg>Me</button>
+        <h1 class="title">Your car, rig and budget</h1>
 
         <details class="set-card set-fold">
           <summary class="set-h"><span class="sf-ic">🚙</span>Your vehicle<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
@@ -590,7 +621,7 @@
           <div class="car-preview" id="stCarPrev" aria-hidden="true"></div>
           <p class="car-cap" id="stCarCap"></p>
           <div class="set-row"><span class="sw-l">Colour</span><div class="swatches" id="stColors" role="radiogroup" aria-label="Car colour"></div></div>
-          <div class="set-row two" data-adv>
+          <div class="set-row two">
             <label>Fuel<select id="stFuel"><option value="diesel">Diesel</option><option value="petrol">Petrol</option><option value="lpg">LPG</option></select></label>
             <label>Uses (L/100 km)<input id="stUse" type="number" inputmode="decimal" min="3" max="40" step="0.1"></label>
           </div>
@@ -599,13 +630,13 @@
             <label>Tank size (L)<input id="stTank" type="number" inputmode="numeric" min="20" max="400" step="1"></label>
           </div>
           <p class="help" id="stVehicleNote">Typical figures for this model. Change them to match yours, and set the fuel price you're paying.</p>
-          <div class="set-row" data-adv>
+          <div class="set-row">
             <label class="slide-l">Extra fuel when towing <b id="stTowOut">+30%</b><input id="stTow" type="range" min="0" max="80" step="5"></label>
           </div>
           <div class="set-sum" id="stSummary"></div>
         </div></details>
 
-        <details class="set-card set-fold" data-adv>
+        <details class="set-card set-fold">
           <summary class="set-h"><span class="sf-ic">🚐</span>Your rig<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
           <div class="sf-body">
           <div class="set-row two">
@@ -617,7 +648,7 @@
           <label class="switch"><span><b>🔔 Free camp alerts</b><small>A nudge in the afternoon when a good free camp is close, during a journey</small></span><input type="checkbox" id="stCampAlerts"><i></i></label>
         </div></details>
 
-        <details class="set-card set-fold" data-adv>
+        <details class="set-card set-fold">
           <summary class="set-h"><span class="sf-ic">💰</span>Trip budget<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
           <div class="sf-body">
           <div class="set-row two">
@@ -640,29 +671,24 @@
           <button class="btn line" type="button" id="stWelcome">Show the welcome again</button>
         </div></details>
 
-        <details class="set-card set-fold">
-          <summary class="set-h"><span class="sf-ic">📥</span>Offline downloads<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
-          <div class="sf-body"><p class="help" id="stOffline"></p><button class="cta" type="button" id="stOfflineOpen" style="width:100%">Manage offline downloads</button></div></details>
+        <p class="help" id="stPrices"></p>
+      </div>
 
-        <details class="set-card set-fold">
-          <summary class="set-h"><span class="sf-ic">📄</span>Legal<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
-          <div class="sf-body">
+      <!-- Me: account, privacy and terms -->
+      <div id="view-account" class="view" hidden>
+        <button type="button" class="me-back" data-me-back><svg class="ic sm" aria-hidden="true"><use href="#i-back"/></svg>Me</button>
+        <h1 class="title">Account, privacy and terms</h1>
+        <div id="accountBox"></div>
+        <h2 class="h2">Privacy and terms</h2>
+        <div class="legal-btns">
           <button class="btn line" type="button" id="stTerms">Terms of use</button>
           <button class="btn line" type="button" id="stPrivacy">Privacy policy</button>
           <button class="btn line" type="button" id="stCookies">Cookie policy</button>
           <button class="btn line" type="button" id="stRefunds">Refund policy</button>
           <button class="btn line" type="button" id="stCredits">Credits and licences</button>
-          <p class="help" id="stBiz"></p>
-          <p class="help" id="stPrices"></p>
-        </div></details>
-
-        <details class="set-card set-fold">
-          <summary class="set-h"><span class="sf-ic">👤</span>Account and data<svg class="ic sm sf-chev"><use href="#i-chev"/></svg></summary>
-          <div class="sf-body">
-          <p class="help" id="stAccount"></p>
-          <button class="btn" type="button" id="stGoAccount">Account and sign in</button>
-          <p class="help" id="stData"></p>
-        </div></details>
+        </div>
+        <p class="help" id="stBiz"></p>
+        <p class="help" id="stData"></p>
         <p class="fine">Gone Lappin' Camp Finder. Camp details from OpenStreetMap contributors and Australian government open data. Fuel figures are estimates.</p>
       </div>
 
@@ -677,11 +703,9 @@
   </section>
 
   <nav class="tabbar" aria-label="Sections">
-    <button class="tabbtn is-on" data-view="plan" id="tab-plan" aria-current="page"><svg class="ic"><use href="#i-route"/></svg><span>Trip</span></button>
-    <button class="tabbtn" data-view="explore" id="tab-explore"><svg class="ic"><use href="#i-compass"/></svg><span>Explore</span></button>
-    <button class="tabbtn" data-view="discover" id="tab-discover"><svg class="ic"><use href="#i-star"/></svg><span>Discover</span></button>
-    <button class="tabbtn" data-view="saved" id="tab-saved"><svg class="ic"><use href="#i-bookmark"/></svg><span>My stuff</span></button>
-    <button class="tabbtn" data-view="settings" id="tab-settings"><svg class="ic"><use href="#i-gear"/></svg><span>Settings</span></button>
+    <button class="tabbtn is-on" data-view="plan" id="tab-plan" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-route"/></svg><span>Trip</span></button>
+    <button class="tabbtn" data-view="explore" id="tab-explore"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><span>Map</span></button>
+    <button class="tabbtn" data-view="me" id="tab-me"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg><span>Me</span></button>
     <span class="tab-ink" id="tabInk" aria-hidden="true"></span>
   </nav>
 

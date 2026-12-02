@@ -783,27 +783,16 @@ a { color: inherit; }
 .detail-open .jbar { display: none; }
 .on-journey .toast { top: calc(150px + env(safe-area-inset-top, 0px)); }
 
-/* =================================================================== simple mode */
-.simple-only { display: none !important; }
-.simple .simple-only { display: flex !important; }
-.simple [data-adv] { display: none !important; }
-.simple #sheetScroll, .simple #detailBody, .simple .jbar, .simple .toast { zoom: 1.14; }
-.simple .tabbtn span { font-size: 13px; }
-.simple .tabbtn .ic { width: 28px; height: 28px; }
-.simple .cta, .simple .btn { min-height: 52px; font-size: 16.5px; }
-.simple .help, .simple .cc-meta, .simple small { color: var(--ink); opacity: .85; }
-.simple .camp-card { padding: 16px; }
-.simple .stop-leg .leg-cost, .simple .alt-wrap, .simple .need-row .chip[data-need=fuel] { display: none; }
-.simple .detail .facts > div:not(:first-child):not(:nth-child(6)), .simple .detail .caveat button, .simple #checkinBox, .simple #signalBox .ci-btns, .simple .rate-mine, .simple .rate-form { display: none; }
-.simple #explorePills .pill:not(:first-child) { display: none; }
-.simple .bg-note button, .simple .budget .bg-rows div:nth-child(3) { display: none; }
-.simple .budget .bg-rows { grid-template-columns: 1fr 1fr; }
-.simple .jb-btns { grid-template-columns: repeat(3, 1fr); }
-.simple .jb-btns #jbJournal, .simple .jb-btns [data-need=fuel] { display: none; }
-.simple-q { margin: 6px 0 14px; padding: 14px; border: 1.5px solid var(--hair); border-radius: 16px; background: var(--sheet); }
+/* =================================================================== bigger text and buttons (Me, settings.simple) */
+.big #sheetScroll, .big #detailBody, .big .jbar, .big .toast { zoom: 1.14; }
+.big .tabbtn span { font-size: 13px; }
+.big .tabbtn .ic { width: 28px; height: 28px; }
+.big .cta, .big .btn { min-height: 52px; font-size: 16.5px; }
+.big .help, .big .cc-meta, .big small { color: var(--ink); opacity: .85; }
+.big .camp-card { padding: 16px; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .help-btn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--sign); background: var(--sheet); color: var(--sign-text); font: 900 20px var(--display); }
-.simple .help-btn { width: 48px; height: 48px; font-size: 24px; background: var(--gold); border-color: var(--gold-ink); color: var(--gold-ink); }
+.big .help-btn { width: 48px; height: 48px; font-size: 24px; }
 .mode-pick, .wl-mode { display: grid; gap: 10px; }
 .mode-pick input, .wl-mode input { position: absolute; opacity: 0; pointer-events: none; }
 .mode-pick span, .wl-mode span { display: block; padding: 14px 16px; border-radius: 16px; border: 2.5px solid var(--hair); background: var(--paper); transition: all .25s var(--spring); }
@@ -835,7 +824,7 @@ a { color: inherit; }
 .tonight-btn small { opacity: .9; font-size: 12.5px; }
 .mic-btn { flex: none; width: 76px; border: 0; border-radius: 18px; background: var(--gold); color: var(--gold-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font: 800 12.5px var(--display); }
 .mic-btn .ic { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; }
-.simple .tonight-btn { padding: 16px; } .simple .tonight-btn b { font-size: 19px; } .simple .mic-btn { width: 88px; }
+.big .tonight-btn { padding: 16px; } .big .tonight-btn b { font-size: 19px; }
 .voice { position: fixed; inset: 0; z-index: 3000; background: rgba(4, 25, 15, .72); display: grid; place-items: center; padding: 24px; backdrop-filter: blur(6px); }
 .motion .voice:not([hidden]) { animation: fadeIn .25s ease both; }
 .vc-card { width: min(100%, 360px); background: var(--sheet); border-radius: 26px; padding: 28px 22px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
@@ -899,7 +888,7 @@ a { color: inherit; }
 .set-fold[open] .sf-chev { transform: rotate(180deg); }
 .sf-body { padding: 0 16px 16px; }
 .motion .set-fold[open] .sf-body { animation: rise .35s var(--ease-out) both; }
-.simple .set-fold > summary { padding: 20px 16px; font-size: 20px; }
+.big .set-fold > summary { padding: 20px 16px; font-size: 20px; }
 
 /* =================================================================== first-time sign in */
 .login { position: fixed; inset: 0; z-index: 4950; display: flex; align-items: flex-end; justify-content: center; color: #fff; overflow: hidden;
@@ -933,7 +922,7 @@ a { color: inherit; }
 .offline-pill .ic { width: 20px; height: 20px; color: var(--sign-text); }
 .offline-pill.ready { background: var(--sign); color: #fff; } .offline-pill.ready .ic { color: #fff; }
 .on-journey .offline-pill { display: none; }
-.simple .offline-pill { font-size: 16px; padding: 12px 16px 12px 12px; }
+.big .offline-pill { font-size: 16px; padding: 12px 16px 12px 12px; }
 .off-status { display: grid; gap: 8px; margin: 14px 0; }
 .off-status div { display: flex; gap: 12px; align-items: center; padding: 12px; border-radius: 14px; background: var(--well); }
 .off-status b { display: block; font: 800 15px var(--display); }
@@ -1392,7 +1381,7 @@ html, body { overscroll-behavior: none; touch-action: manipulation; position: fi
 .tour-nav .btn { flex: 0 0 34%; justify-content: center; }
 .tour-nav .cta { flex: 1; justify-content: center; }
 @media (prefers-reduced-motion: reduce) { .tour, .tour.out, .tour-art span { animation: none; } }
-.simple .tour-slide h2 { font-size: 27px; } .simple .tour-points li { font-size: 16.5px; }
+.big .tour-slide h2 { font-size: 27px; } .big .tour-points li { font-size: 16.5px; }
 .mk-barge { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; background: #fff; border: 3px solid #1D7FB8; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
 .plate.barge { background: #1D7FB8; font-size: 16px; }
 .ic-list li.is-using { box-shadow: inset 0 0 0 2px #1D7FB8; }
@@ -1763,3 +1752,145 @@ body.typing-any .login { padding-bottom: calc(16px + var(--kb, 0px)); }
 input[type="date"]:focus, input[type="time"]:focus { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
 .mode-pick label, .wl-mode label { position: relative; }
 .mode-pick input:focus-visible + span, .wl-mode input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ================================================================ Simpler layout: three tabs (Trip, Map, Me).
+   One Options row on the trip form, nights first on a trip with one Change button each,
+   one Navigate and one Save on a camp, and everything that's yours in one labelled list. */
+.tabbtn span { font-size: 13px; }
+.big .tabbtn span { font-size: 14.5px; }
+
+/* trip form: the heading, a small "Say it" button and help on one row */
+.title-row .title { flex: 1; min-width: 0; }
+.title-row .mic-btn { width: auto; height: 44px; flex-direction: row; gap: 6px; padding: 0 12px; border-radius: 12px; font-size: 14px; }
+.title-row .mic-btn .ic { width: 20px; height: 20px; }
+.help-btn { width: 44px; height: 44px; }
+
+/* one row that opens into the rest (trip Options, Trip details, Tell others how it is) */
+.plan-opts > summary, .trip-more > summary, .tell-box > summary { list-style: none; display: flex; align-items: center; gap: 12px; min-height: 60px;
+  padding: 10px 14px; border-radius: 14px; background: var(--well); cursor: pointer; }
+.plan-opts > summary::-webkit-details-marker, .trip-more > summary::-webkit-details-marker, .tell-box > summary::-webkit-details-marker { display: none; }
+.po-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; }
+.po-txt b { font: 800 16px/1.25 var(--display); }
+.po-txt small { font-size: 14px; line-height: 1.35; color: var(--sub); }
+.po-txt small:empty { display: none; }
+.po-chev { color: var(--sub); transition: transform .25s var(--spring); }
+.plan-opts[open] > summary .po-chev, .trip-more[open] > summary .po-chev, .tell-box[open] > summary .po-chev { transform: rotate(180deg); }
+.plan-opts { margin: 0 0 4px; }
+.po-body { padding: 18px 0 2px; }
+
+/* ready-made trips under the form: three, and the rest behind one button */
+#planForm[hidden] ~ .plan-ideas { display: none; }
+.plan-ideas { margin: 6px 0 0; }
+.plan-ideas .h2 { margin-top: 10px; }
+.plan-ideas:not(.all) #tripGrid > :nth-child(n+4) { display: none; }
+.ideas-more { width: 100%; justify-content: center; min-height: 46px; margin: 12px 0 0; }
+
+/* the trip: nights first */
+.res-head { align-items: center; }
+.res-head .icon-btn { width: 44px; height: 44px; border-radius: 22px; }
+.save-trip, .save-camp { justify-content: center; }
+.save-trip { height: 44px; padding: 0 14px; }
+.save-trip.is-on, .save-camp.is-on { color: var(--sign-text); box-shadow: inset 0 0 0 2px var(--sign-text); }
+.save-trip.is-on .ic, .save-camp.is-on .ic { fill: currentColor; }
+.itinerary.nights { margin: 6px 0 0; }
+.stop.night { grid-template-columns: 36px minmax(0, 1fr) auto; padding-bottom: 14px; }
+.ng-open { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; min-height: 44px; padding: 5px 0 2px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ng-name { display: block; font: 800 17px/1.25 var(--display); overflow-wrap: anywhere; }
+.stop-body > .ng-name { padding-top: 5px; }
+.ng-meta { display: block; font-size: 14.5px; line-height: 1.4; color: var(--sub); font-variant-numeric: tabular-nums; }
+.ng-meta .bad { color: #B3261E; font-weight: 800; }
+.leg-warn { color: var(--paid); font-weight: 800; }
+.wx-s { white-space: nowrap; }
+.stop.night .note { margin: 4px 0 0; }
+.ng-change { align-self: center; height: auto; min-height: 44px; padding: 0 15px; font-size: 15px; color: var(--sign-text); }
+.end-row .ng-meta { margin-bottom: 2px; }
+.trip-more { margin: 4px 0 0; }
+.tm-body { padding: 16px 0 0; }
+.tm-acts { display: grid; gap: 8px; margin: 0 0 16px; }
+.tm-acts .btn { width: 100%; justify-content: center; min-height: 46px; }
+.tm-acts .other-route-row { margin: 0; }
+.tm-need { margin: 0 0 14px; }
+.tm-need .label { margin: 0 0 8px; }
+.tm-need .need-row { flex-wrap: wrap; margin: 0; overflow: visible; }
+.tm-need .chip { min-height: 44px; }
+
+/* a night's panel (its Change button) */
+.np-alts { margin-top: 4px; }
+.np-alts .alt .btn, .np-leg { width: 100%; justify-content: center; min-height: 46px; }
+.np-stay { margin: 0; }
+.np-stay .st-step { width: 44px; height: 44px; }
+.np-leg { margin: 18px 0 28px; }
+
+/* a camp: one Navigate and one Save, and one fold for telling others how it is */
+.d-actions:not(:has(> :nth-child(3))) { grid-template-columns: 1fr 1fr; }
+.d-actions:has(> .save-camp) { grid-template-columns: minmax(0, 1fr) auto; }
+.d-actions .save-camp { padding: 0 20px; }
+.ci-now { margin: 14px 0 10px; }
+.ci-now .help { margin: 2px 0; font-size: 14px; }
+.tell-box { margin: 0 0 16px; }
+.tell-box > summary { background: none; box-shadow: inset 0 0 0 1.5px var(--hair); }
+.tell-box[open] > summary { margin-bottom: 12px; }
+.ci-btns.ci-crowd { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; }
+.ci-btns.ci-crowd .btn { border: 0; border-radius: 11px; padding: 0 13px; font: 700 14px var(--display); background: var(--well); }
+.checkin .btn { min-height: 44px; }
+
+/* the map: Somewhere for tonight, three filters and More filters */
+#view-explore .tonight-btn { width: 100%; min-height: 64px; margin: 4px 0 16px; }
+.tonight-btn > span:nth-child(2) { flex: 1; min-width: 0; }
+.tonight-btn > .ic { transform: rotate(-90deg); opacity: .9; }
+.ex-filters { margin: 0 0 4px; }
+.ex-filters .ex-stay { margin-bottom: 2px; }
+.ex-filters .pill span { height: 44px; padding: 0 16px; font-size: 15px; }
+.ex-more > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; cursor: pointer;
+  font: 800 15px var(--display); color: var(--sign-text); }
+.ex-more > summary::-webkit-details-marker { display: none; }
+.ex-more[open] > summary .ic { transform: rotate(180deg); }
+.ex-more .count { padding: 2px 8px; border-radius: 999px; background: var(--sign); color: var(--sign-ink); font: 800 12.5px var(--text); }
+.ex-more .pills { flex-wrap: wrap; overflow: visible; margin: 4px 0 8px; padding: 0; }
+
+/* Me: a labelled list */
+.me-acct { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 4px; padding: 12px 14px; border: 0; border-radius: 16px;
+  background: var(--well); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.ma-ic { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--sheet); color: var(--sub); display: grid; place-items: center; }
+.ma-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ma-txt b { font: 800 16px/1.25 var(--display); overflow-wrap: anywhere; }
+.ma-txt small { font-size: 14px; color: var(--sub); }
+.ma-go { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--sign); color: var(--sign-ink); font: 800 15px var(--display); }
+.me-h { margin: 22px 4px 8px; font: 700 14px/1.2 var(--text); color: var(--sub); }
+.me-list { background: var(--sheet); border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; }
+.me-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 14px; border: 0; background: none; color: var(--ink);
+  font: 500 16px/1.3 var(--text); text-align: left; cursor: pointer; position: relative; }
+.me-row + .me-row { border-top: 1px solid var(--hair); }
+.me-row > span:first-child { flex: 1; min-width: 0; }
+.me-row b { font-weight: 600; }
+.me-row > small { max-width: 48%; text-align: right; font-size: 14.5px; line-height: 1.3; color: var(--sub); }
+.me-row > small:empty { display: none; }
+.me-row > .ic { flex: none; color: var(--sub); transform: rotate(-90deg); }
+.me-row:active { background: var(--well); }
+.me-row:focus-visible { outline-offset: -3px; }
+.me-row.two .mr-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.me-row.two .mr-txt small { font-size: 13.5px; color: var(--sub); }
+.me-sw input { position: absolute; opacity: 0; pointer-events: none; }
+.me-sw i { flex: none; position: relative; width: 50px; height: 30px; border-radius: 30px; background: color-mix(in srgb, var(--sub) 70%, var(--sheet)); transition: background .25s; }
+.me-sw i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,.25); transition: transform .3s var(--spring); }
+.me-sw input:checked + i { background: var(--free); }
+.me-sw input:checked + i::after { transform: translateX(20px); }
+.me-sw input:focus-visible + i { outline: 3px solid var(--focus); outline-offset: 2px; }
+.me-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: 0 0 -2px -6px; padding: 0 12px 0 4px; border: 0; border-radius: 10px;
+  background: none; color: var(--sign-text); font: 800 16px var(--display); cursor: pointer; }
+.me-back .ic { width: 20px; height: 20px; }
+.legal-btns { display: grid; gap: 8px; margin: 0 0 12px; }
+.legal-btns .btn { width: 100%; justify-content: center; min-height: 46px; }
+
+@media (prefers-color-scheme: dark) {
+  .ng-meta .bad { color: #FF8A7E; }
+}
+/* small text buttons get a full-size tap area without changing the line they sit in */
+.bg-note button, .linkish { display: inline-block; padding: 12px 2px; margin: -12px -2px; }
+.acct-pw summary { padding: 13px 0; font-size: 14px; }
+.ci-now .sig-sum { display: inline; }
+.ci-now .sig { display: inline-block; margin: 2px 4px 2px 0; }
+.nb, .leg-warn { white-space: nowrap; }
+/* the fuel warning's title is a block; numbers inside its sentence stay in the sentence */
+.fuel-check p b { display: inline; font: inherit; font-weight: 800; }
