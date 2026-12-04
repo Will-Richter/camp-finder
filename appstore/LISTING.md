@@ -74,7 +74,7 @@ Refunds: https://gonelappin.au/refunds.html
 
 Camp and track details come from OpenStreetMap, Queensland Parks and Australian government open data, and other travellers. Camps close, tracks change and rules vary, so always check signs, tides, permits and local rules.
 
-## What's new (1.0.6, build 30: entered in App Store Connect, not submitted yet)
+## What's new (1.0.6, build 30: submitted for review 4 Dec 2026, releases automatically when approved)
 • A simpler Camp Finder, with three tabs: Trip, Map and Me.
 • Your trip now shows your nights first: where you'll sleep, how far you drive that day and the price. Not keen on a camp? Tap Change on that night to pick another one nearby or stay an extra night.
 • Costs, bookings, things to see and other ways to go are together under Trip details.
