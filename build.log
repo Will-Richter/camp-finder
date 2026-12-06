@@ -1,0 +1,73 @@
+OpenStreetMap extract: 53456 features, 13227 camps
+  towns: using last time's 5859 (got 2974)
+changes: 0 camps moved 150 m or more, 68 gone, 12 new
+  gone   node/1811172616  Dulacca Hotel Camping  -26.64356,149.76405
+  gone   node/6818819047  Buddy's Camp Kitchen  -26.0013,113.1951
+  gone   node/6818819048  Salty's Camp Kitchen  -26.00183,113.19657
+  gone   way/541992494  camp_site  -41.81009,146.28032
+  gone   way/541992495  camp_site  -41.81019,146.2803
+  gone   way/541992496  Wild Dog Creek Commercial Camping Area  -41.81129,146.28031
+  gone   way/541992497  Wild Dog Creek Commercial Camping Area  -41.81125,146.28022
+  gone   way/541992498  Wild Dog Creek Commercial Camping Area  -41.81118,146.28033
+  gone   way/541992500  camp_site  -41.81037,146.27998
+  gone   way/541992501  camp_site  -41.81031,146.28008
+  gone   way/541992502  camp_site  -41.81045,146.28058
+  gone   way/541992503  camp_site  -41.81051,146.28053
+  gone   way/541992504  camp_site  -41.81057,146.28069
+  gone   way/616206293  Buddy's  -26.00136,113.19504
+  gone   way/727629808  camp_site  -26.00198,113.19708
+  gone   way/727629809  camp_site  -26.00195,113.19686
+  gone   way/727629810  camp_site  -26.002,113.19657
+  gone   way/727629811  camp_site  -26.00184,113.19632
+  gone   way/727629812  camp_site  -26.00178,113.19607
+  gone   way/727629813  camp_site  -26.00173,113.19585
+  gone   way/727629814  camp_site  -26.00164,113.19562
+  gone   way/727629815  camp_site  -26.00155,113.19542
+  gone   way/727629816  camp_site  -26.00149,113.19527
+  gone   way/727629817  camp_site  -26.00143,113.19508
+  gone   way/727629818  camp_site  -26.00129,113.19493
+  gone   way/727629819  camp_site  -26.00122,113.19461
+  gone   way/727629820  camp_site  -26.00117,113.19437
+  gone   way/1176587315  caravan_site  -35.30105,139.5043
+  gone   way/1176587316  caravan_site  -35.30113,139.50416
+  gone   way/1176587317  caravan_site  -35.30098,139.50443
+  gone   way/1176587319  caravan_site  -35.3009,139.50458
+  gone   way/1176587320  caravan_site  -35.30047,139.50401
+  gone   way/1176587322  caravan_site  -35.30039,139.50416
+  gone   way/1176587323  caravan_site  -35.30062,139.50374
+  gone   way/1176587325  caravan_site  -35.30054,139.50389
+  gone   way/1176587326  caravan_site  -35.30069,139.50362
+  gone   way/1176587328  caravan_site  -35.30079,139.50347
+  gone   way/1176587329  caravan_site  -35.30119,139.50403
+  gone   way/1176587334  caravan_site  -35.30121,139.50386
+  gone   way/1176587357  caravan_site  -35.30066,139.50536
+  gone   way/1176587359  caravan_site  -35.30059,139.5053
+  gone   way/1176587361  caravan_site  -35.30052,139.50525
+  gone   way/1176587363  caravan_site  -35.30045,139.50519
+  gone   way/1176587365  caravan_site  -35.30038,139.50513
+  gone   way/1176587367  caravan_site  -35.30031,139.50508
+  gone   way/1176587369  caravan_site  -35.30025,139.50502
+  gone   way/1176587371  caravan_site  -35.30018,139.50496
+  gone   way/1176587373  caravan_site  -35.30011,139.5049
+  gone   way/1176587375  caravan_site  -35.30004,139.50484
+  gone   way/1176587377  caravan_site  -35.29997,139.50479
+  gone   way/1176587379  caravan_site  -35.2999,139.50473
+  gone   way/1176587382  caravan_site  -35.29976,139.50497
+  gone   way/1176587384  caravan_site  -35.29983,139.50502
+  gone   way/1176587386  caravan_site  -35.2999,139.50508
+  gone   way/1176587389  caravan_site  -35.30053,139.50561
+  gone   way/1176587391  caravan_site  -35.30045,139.50554
+  gone   way/1176587393  caravan_site  -35.30038,139.50548
+  gone   way/1176587395  caravan_site  -35.30031,139.50543
+  gone   way/1176587397  caravan_site  -35.30024,139.50537
+  gone   way/1176587399  caravan_site  -35.30017,139.50531
+  gone   way/1176587401  caravan_site  -35.30011,139.50526
+  gone   way/1176587403  caravan_site  -35.30003,139.5052
+  gone   way/1176587405  caravan_site  -35.29997,139.50514
+  gone   way/1176587413  camp_site  -35.30003,139.50611
+  gone   way/1176587414  camp_site  -35.30019,139.50634
+  gone   way/1176587415  camp_site  -35.29969,139.50603
+  gone   way/1176587416  camp_site  -35.2995,139.50572
+  gone   way/1176587417  camp_site  -35.29932,139.50542
+fuel: 7694 now, 7687 last time, 14 at new spots
+9945 camps, 2941 boat ramps, 695 dump points, 7694 fuel stations, 11697 water points, 1510 low clearances, 5859 towns -> /home/runner/work/camp-finder/camp-finder/tools/../docs/data/camps-au.json
