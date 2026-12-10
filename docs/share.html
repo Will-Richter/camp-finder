@@ -59,7 +59,7 @@
         if (first) { map.setView([s.lat, s.lon], 9); first = false; }
       } else $("#status").textContent = "Waiting for their first location update.";
       $("#tonight").textContent = s.tonight ? `Tonight: ${s.tonight}` : "";
-    } catch { $("#status").textContent = "Couldn't load the trip. Check your connection."; }
+    } catch { if ($("#title").textContent === "Loading…") $("#title").textContent = "Couldn't load this trip"; $("#status").textContent = "Couldn't load the trip. Check your connection."; }
   }
   load(); setInterval(load, 60000);
 })();

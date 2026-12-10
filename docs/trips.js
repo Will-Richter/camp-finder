@@ -1,4 +1,4 @@
-/* Ready-made trips for the Discover tab. Distances and times are rough guides. */
+/* Ready-made trips ("Ideas for a trip" on the Trip tab). Distances and times are rough guides. */
 (() => {
   const P = (name, lat, lon) => ({ name, lat, lon });
   window.CF_TRIPS = [

@@ -24,6 +24,10 @@ struct WebAppView: UIViewRepresentable {
         config.setURLSchemeHandler(BundleSchemeHandler(), forURLScheme: "campfinder")
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
+        // the app version rides along in the browser identity, so feedback says which version it came from
+        let info = Bundle.main.infoDictionary
+        let version = (info?["CFBundleShortVersionString"] as? String) ?? "?", build = (info?["CFBundleVersion"] as? String) ?? "?"
+        config.applicationNameForUserAgent = "Mobile/15E148 CampFinder/\(version) (\(build))"
 
         let controller = config.userContentController
         for name in ["location", "nativeFetch", "log", "places", "route", "geocode", "journey", "speech", "shareFile", "offlineMap", "store", "weather", "drive"] { controller.add(context.coordinator, name: name) }
@@ -95,7 +99,7 @@ struct WebAppView: UIViewRepresentable {
           window.__cfLocation = function(id, ok, lat, lon, acc, msg, heading, speed){
             var c = cbs[id]; if (!c) return; if (!c.w) delete cbs[id];
             if (ok) c.s({coords:{latitude:lat, longitude:lon, accuracy:acc, heading:(heading >= 0 ? heading : null), speed:(speed >= 0 ? speed : null)}, timestamp:Date.now()});
-            else if (c.e) c.e({code:1, message:msg});
+            else if (c.e) c.e({code:(/permission/i.test(msg || '') ? 1 : 2), message:msg});   // 1 = location is off, 2 = no fix yet
           };
           var geo = {
             getCurrentPosition: function(s, e){ var id = next++; cbs[id] = {s:s, e:e};
@@ -212,7 +216,7 @@ struct WebAppView: UIViewRepresentable {
             "catalogue.data.infrastructure.gov.au", "spatial-gis.information.qld.gov.au",
             "overpass-api.de", "overpass.kumi.systems", "overpass.private.coffee",
             "will-richter.github.io", "raw.githubusercontent.com", "places.googleapis.com",
-            "api.open-meteo.com", "valhalla1.openstreetmap.de", "api.stadiamaps.com", "www.rfs.nsw.gov.au", "emergency.vic.gov.au", "publiccontent-gis-psba-qld-gov-au.s3.amazonaws.com",
+            "api.stadiamaps.com", "www.rfs.nsw.gov.au", "emergency.vic.gov.au", "publiccontent-gis-psba-qld-gov-au.s3.amazonaws.com",
         ]
         private func handleFetch(_ body: Any) {
             guard let dict = body as? [String: Any], let id = dict["id"] as? Int,
@@ -429,6 +433,7 @@ struct WebAppView: UIViewRepresentable {
                     guard let self, !self.pending.isEmpty else { return }
                     if let l = self.bestFix ?? self.manager.location { let ids = self.pending; self.pending.removeAll(); self.send(l, to: ids) }
                     else { self.finishAll(error: "Couldn't get your location") }
+                    if self.watchers.isEmpty { self.manager.stopUpdatingLocation() }   // nobody waiting: GPS off to save battery
                 } }
                 if self.watchers.isEmpty && self.pending.isEmpty { self.manager.stopUpdatingLocation() }
             }
@@ -454,7 +459,10 @@ struct WebAppView: UIViewRepresentable {
         }
         private func finishAll(error: String) {
             let ids = pending; pending.removeAll()
-            for id in ids { webView?.evaluateJavaScript("window.__cfLocation(\(id), false, 0, 0, 0, '\(error)')") }
+            // the message goes to the page as a JSON string: "Couldn't get your location" has an apostrophe,
+            // which inside '...' broke the call, so the page never heard that the fix failed
+            let msg = (try? JSONSerialization.data(withJSONObject: [error])).map { String(decoding: $0, as: UTF8.self) } ?? "[\"\"]"
+            for id in ids { webView?.evaluateJavaScript("window.__cfLocation(\(id), false, 0, 0, 0, \(msg)[0])") }
         }
 
         // MARK: sign-in links
@@ -481,6 +489,12 @@ struct WebAppView: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { return decisionHandler(.cancel) }
             if url.scheme == "campfinder" || url.scheme == "about" { return decisionHandler(.allow) }
+            // email, phone and Maps links go to Mail, Phone or Maps however the page opens them
+            // (the web view can't show them itself; "Report a review" opens an email this way)
+            if let s = url.scheme?.lowercased(), ["mailto", "tel", "sms", "maps", "facetime"].contains(s) {
+                UIApplication.shared.open(url)
+                return decisionHandler(.cancel)
+            }
             if action.targetFrame?.isMainFrame == false { return decisionHandler(.allow) }
             if action.navigationType == .linkActivated || action.targetFrame == nil {
                 UIApplication.shared.open(url)

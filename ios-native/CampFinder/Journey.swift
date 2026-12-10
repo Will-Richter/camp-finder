@@ -236,7 +236,8 @@ final class JourneyRecorder: NSObject, CLLocationManagerDelegate {
         guard let n = near else { return }
         alertedDay = day
         let content = UNMutableNotificationContent()
-        content.title = "Free camp \(Int(n.2 / 1000)) km away"
+        let km = Int((n.2 / 1000).rounded())
+        content.title = km < 1 ? "Free camp close by" : "Free camp \(km) km away"   // never "0 km away"
         content.body = "\(n.0): \(n.1). Worth a look before it gets dark."
         content.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "camp-\(day)", content: content, trigger: nil))

@@ -3,7 +3,7 @@ name: Publish website
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/legal.js", "docs/share.html", "docs/cars.js", "tools/build_site.mjs", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/legal.js", "docs/share.html", "docs/plan.html", "docs/family.html", "docs/cars.js", "docs/icons/**", "tools/build_site.mjs", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

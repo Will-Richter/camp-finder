@@ -34,7 +34,7 @@ CAMP TONIGHT
 • See the best camps you'll reach before sunset, with arrival times
 
 4WD AND OFF-ROAD
-• 4WD tracks from OpenStreetMap over the normal map or satellite: beach driving, sand tracks, 4WD only and hard 4WD, each on or off with a tap
+• 4WD tracks from OpenStreetMap on the map: beach driving, sand tracks, 4WD only and hard 4WD, each on or off with a tap
 • Turn on 4WD mode and your route follows the tracks: K'gari, Moreton, Cape York, the Old Telegraph Track
 • Barges and ferries to the islands, with timetables, permits and island camps
 • Ready-made 4WD trips: the Old Telegraph Track, the Simpson, the Gibb, the Canning, K'gari, Teewah and more
@@ -73,6 +73,16 @@ Privacy: https://gonelappin.au/privacy.html
 Refunds: https://gonelappin.au/refunds.html
 
 Camp and track details come from OpenStreetMap, Queensland Parks and Australian government open data, and other travellers. Camps close, tracks change and rules vary, so always check signs, tides, permits and local rules.
+
+## What's new (1.0.7, build 31: ready 10 Dec 2026, not submitted yet)
+• The Map tab now shows camps first: free camps, bush camps and national park campgrounds. Caravan parks show when you tap Caravan parks.
+• The Near me widget lists free camps and rest areas first too, with caravan parks only when there's nothing else nearby.
+• Better fuel planning out bush: on long stretches like the Nullarbor it now finds the roadhouses between towns.
+• Searching for a town works with no signal, using the towns built into the app.
+• Camps that were listed twice now show once, and camp websites open properly.
+• "Report a review" now opens an email on iPhone, and "Track me" tells you when it can't find you instead of doing nothing.
+• With VoiceOver, the sign-in screen, welcome screens and questions keep you in them instead of reading out the map behind.
+• Fixes: drive times like "1 h 60 min" now read "2 h", a Satellite button that did nothing is gone, and panel titles no longer run under the close button with bigger text on.
 
 ## What's new (1.0.6, build 30: submitted for review 4 Dec 2026, releases automatically when approved)
 • A simpler Camp Finder, with three tabs: Trip, Map and Me.
@@ -117,6 +127,7 @@ Camp and track details come from OpenStreetMap, Queensland Parks and Australian 
 First release. Tell us what's missing with the Send feedback button in Settings.
 
 ## App Review notes
+For 1.0.7, replace the first line below with: "What changed in 1.0.7: fixes and small improvements (the Map tab and the Near me widget show camps before caravan parks, better fuel planning on remote highways, town search with no signal). No new data collection or permissions."
 (As entered in App Store Connect for 1.0.6 on 3 Dec 2026. "Sign-in required" is off: no demo account is given, because everything except adding camps, rating, uploading photos and family sharing works without one. If Apple asks for one, Will sets a password for review@gonelappin.au in Supabase and enters it himself.)
 What changed in 1.0.6: a simpler layout with three tabs (Trip, Map and Me). No new data collection or permissions.
 Camp Finder works fully without an account: plan a trip (e.g. "Bundaberg" to "Cairns"), explore camps on the map, try Camp tonight, and open the map button (top right) to choose what's shown on the map.
@@ -139,9 +150,12 @@ Data linked to the user, used for App Functionality only:
 - Identifiers > User ID (your account)
 Shared trip plan links (places, camps and route, with the start and end only to about 1 km) aren't tied to an account, but Apple's form takes one answer per data type, so they're covered by "Other user content: linked" above.
 Published in App Store Connect on 25 Nov 2026: 8 data types, all App Functionality, all linked, no tracking.
-Note: searches and map views are sent to Apple Maps, Google Places, Stadia Maps, the OpenStreetMap routing service and Wikipedia to get results, but we don't store them.
+Note: searches and map views are sent to Apple Maps, Google Places, Stadia Maps (map and some routes), Photon, the OpenStreetMap Overpass servers and Wikipedia to get results, but we don't store them.
+The app's privacy manifest (ios-native/CampFinder/PrivacyInfo.xcprivacy) lists the same 8 data types, all linked and for App Functionality, from build 31 (1.0.7).
 
 ## Screenshots
 appstore/screenshots/ has the 7 masters (1290 x 2796, the size for the "iPhone with Dynamic Island (large display)" slot). App Store Connect's required slot is now "iPhone with Dynamic Island (medium display)", which takes 1206 x 2622: those copies are in appstore/screenshots/1206x2622/. In order:
 01 A camp for every night · 02 4WD tracks on the map · 03 Camp tonight · 04 About 10,000 camps on the map · 05 Know before you go · 06 Iconic 4WD trips · 07 Works with no signal
 (02 and 04 were redone for 1.0.5: they used to say "Every 4WD track in Australia" and "10,000+ camps", which claimed more than the data can promise. The app has 9,998 camps.)
+All 7 were redone on 10 Dec 2026 for 1.0.7 with the same headlines, showing the current design (Trip, Map and Me tabs, nights first, the Map tab's Camps / Free only / Caravan parks, Maps for no signal). Upload them with 1.0.7: both sizes replace the old ones.
+The description no longer says the 4WD tracks show "over the normal map or satellite": the satellite view has been off since build 19 (it needs an ArcGIS key). Update the description in App Store Connect with 1.0.7.

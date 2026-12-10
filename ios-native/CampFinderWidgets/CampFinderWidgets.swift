@@ -70,10 +70,11 @@ struct NearbyEntry: TimelineEntry {
     let items: [NearbyItem]
     let status: NearbyStatus
 
+    // real places near Gin Gin, Queensland, as the widget lists them there
     static let sample = NearbyEntry(date: Date(), kind: .camps, items: [
-        NearbyItem(name: "Gin Gin Rest Area", label: "Rest area", meters: 1_200, emoji: nil),
-        NearbyItem(name: "Gin Gin Showgrounds", label: "Caravan park", meters: 1_900, emoji: nil),
-        NearbyItem(name: "Lake Monduran Holiday Park", label: "Caravan park", meters: 16_000, emoji: nil),
+        NearbyItem(name: "Gin Gin Rest Area", label: "Rest area", meters: 2_300, emoji: nil),
+        NearbyItem(name: "Wallaville Hotel", label: "Free camp", meters: 10_000, emoji: nil),
+        NearbyItem(name: "Bucca Hotel", label: "Camp", meters: 20_000, emoji: nil),
     ], status: .ok)
 }
 
@@ -122,8 +123,11 @@ enum Nearby {
         let P = DrivePlaces.shared
         switch kind {
         case .camps:
-            // free camps and rest areas count as a bit closer than paid ones (it's Camp Finder: Free Camps AU)
-            let near = P.near(.camps, lat: lat, lon: lon, radius: 80_000)
+            // free camps and rest areas count as a bit closer than paid ones (it's Camp Finder: Free Camps AU),
+            // and caravan parks only show when there's nothing else within 80 km (like the app's Map tab)
+            let all = P.near(.camps, lat: lat, lon: lon, radius: 80_000)
+            let bush = all.filter { P.camps[$0.index].kind != "c" }
+            let near = bush.isEmpty ? all : bush
             let ranked = near.sorted { a, b in
                 let fa = ["f", "s"].contains(P.camps[a.index].kind), fb = ["f", "s"].contains(P.camps[b.index].kind)
                 return a.meters * (fa ? 0.6 : 1) < b.meters * (fb ? 0.6 : 1)

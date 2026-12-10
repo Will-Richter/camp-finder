@@ -90,7 +90,7 @@
       </div></li>`).join("");
     $("#body").innerHTML = `<ol><li class="day"><div class="num end" style="background:#fff;color:#0E5A3E;border:2px solid #0E5A3E">▶</div><div><small>Start</small><b>${esc(p.from.name)}</b></div></li>${days}<li class="day"><div class="num end">★</div><div><small>Day ${p.days}</small><b>${esc(p.ret ? p.from.name + " (home)" : p.to.name)}</b></div></li></ol>
       ${p.see?.length ? `<h2>Worth stopping for</h2><div class="see">${p.see.map((x) => `<span>${esc(x.emoji || "📍")} ${esc(x.name)}</span>`).join("")}</div>` : ""}
-      <div class="cta"><b>Planned with Camp Finder</b><p>Free camps for every night of your trip, fuel checks for your rig and the sights worth the detour. Free for iPhone.</p><a class="btn" href="./#beta">Get Camp Finder</a></div>
+      <div class="cta"><b>Planned with Camp Finder</b><p>Free camps for every night of your trip, fuel checks for your rig and the sights worth the detour. Free for iPhone.</p><a class="btn" href="./#get">Get Camp Finder</a></div>
       <p class="fine">Camp details are a guide only. Camps close and rules change, so check the signs and local rules when you arrive. Map data © OpenStreetMap contributors.</p>`;
   }
   load();

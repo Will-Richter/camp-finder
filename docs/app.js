@@ -64,8 +64,9 @@
   }
   const km = (m) => (m >= 100000 ? Math.round(m / 1000) : Math.round(m / 100) / 10).toLocaleString("en-AU") + " km";
   function hrs(sec) {
-    const h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
-    return h ? `${h} h ${m} min` : `${m} min`;
+    // round to whole minutes first, so 1 h 59.6 min reads "2 h", never "1 h 60 min"
+    const t = Math.round(sec / 60), h = Math.floor(t / 60), m = t % 60;
+    return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
   }
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -123,7 +124,7 @@
   const nativeStore = nativeCall("store", "__cfStoreDone");
   const PRO_IDS = { month: "au.com.gonelappin.campfinder.pro.monthly", year: "au.com.gonelappin.campfinder.pro.yearly", once: "au.com.gonelappin.campfinder.pro.lifetime" };
   const PRO_FALLBACK = { month: { price: "A$4.99", value: 4.99 }, year: { price: "A$34.99", value: 34.99 }, once: { price: "A$99.00", value: 99 } };   // until the App Store answers
-  const PRO_WHY = { photos: "Google photos and reviews", tracks: "The 4WD tracks map", fourwd: "4WD trips along the tracks", states: "More than one state offline", tonight: "Camp tonight filters", trips: "More than 3 saved trips", family: "Family sharing", video: "Trip videos" };
+  const PRO_WHY = { photos: "Seeing Google photos and reviews", tracks: "The 4WD tracks map", fourwd: "Planning 4WD trips along the tracks", states: "Saving more than one state for no signal", tonight: "Using the Camp tonight filters", trips: "Saving more than 3 trips", family: "Family sharing", video: "Making trip videos" };
   const pro = { on: !!store.get("cf-pro", false), forever: !!store.get("cf-pro-forever", false), products: null };
   const isPro = () => pro.on || (!nativeStore && !!store.get("cf-pro-test", false));
   function setPro(st) {
@@ -294,6 +295,10 @@
     return { url: `https://www.google.com/search?q=${encodeURIComponent(`${c.name} ${(typeof campDB !== "undefined" && campDB.townNear?.(c.lat, c.lon)?.name) || ""} book`)}`, label: "Find booking and prices" };
   }
 
+  // a camp's id plus any duplicate listing of it that's hidden, so reviews, photos and reports on either one show
+  function campKeys(id) { return [id, ...(typeof campDB !== "undefined" && campDB.aliasesOf ? campDB.aliasesOf(id) : [])]; }
+  // "www.glenhelen.com.au" (no https://) is common in OpenStreetMap: make it a link that works
+  const withScheme = (u) => { u = String(u || "").trim(); return !u || /^https?:\/\//i.test(u) ? u : /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(u) ? `https://${u}` : u; };
   function normalise(p) {
     const t = p.tags;
     let cost = "unknown";
@@ -303,7 +308,7 @@
     const fires = tri(t.openfire ?? t.fireplace ?? t.campfire);
     return {
       ...p,
-      name: t.name || t["name:en"] || placeName({ cost, tags: t }, typeof campDB !== "undefined" && campDB.townNear ? campDB.townNear(p.lat, p.lon) : null),
+      name: String(t.name || t["name:en"] || "").replace(/\s+/g, " ").trim() || placeName({ cost, tags: t }, typeof campDB !== "undefined" && campDB.townNear ? campDB.townNear(p.lat, p.lon) : null),
       named: !!t.name,
       kind: isParkTags(t, t.name || "", cost) ? "Caravan park" : t.tourism === "caravan_site" ? "Caravan / RV site" : (t.backcountry === "yes" ? "Bush camp" : "Campground"),
       cpark: isParkTags(t, t.name || "", cost),
@@ -325,7 +330,7 @@
       backcountry: t.backcountry === "yes",
       maxstay: t.maxstay || "",
       access: t.access || "",
-      website: t.website || t["contact:website"] || t.url || "",
+      website: withScheme(t.website || t["contact:website"] || t.url || ""),
       phone: t.phone || t["contact:phone"] || "",
       operator: t.operator || "",
       desc: t.description || t.note || "",
@@ -801,7 +806,13 @@
     let out = null;
     if (nativePlaces) { try { out = await nativePlaces({ q }, 10000); } catch { /* fall back to web search */ } }
     if (!out || !out.length) {
-      try { out = await photonPlaces(q); } catch (e) { if (!out) throw e; }
+      try { out = await photonPlaces(q); }
+      catch (e) {
+        // no signal: the towns stored on the phone still find "Rockhampton" from "Rockh"
+        const near = campDB.townsLike ? campDB.townsLike(q) : [];
+        if (near.length) return near;
+        if (!out) throw e;
+      }
     }
     placeCache.set(key, out);
     return out;
@@ -1048,7 +1059,8 @@
   // File format: { built, camps: [[id, lat, lon, tags]], ramps: [[lat, lon]], dumps: [[lat, lon]] }
   const campDB = (() => {
     const CELL = 0.5, cellOf = (la, lo) => `${Math.floor(la / CELL)},${Math.floor(lo / CELL)}`;
-    let raw = null, grid = null, ready = null;
+    let raw = null, grid = null, ready = null, twinCount = 0;
+    const aliasOf = new Map();   // a camp kept on the map -> the ids of its hidden duplicates (their reviews and photos still show)
     const norm = new Map();
     const kv = (() => {
       const open = () => new Promise((res, rej) => {
@@ -1108,7 +1120,26 @@
         if (!g) grid.set(k, (g = { camps: [], ramps: [], dumps: [], fuel: [], water: [], low: [], towns: [] }));
         g[kind].push(item);
       };
-      d.camps.forEach((c) => put("camps", c[1], c[2], c));
+      // OpenStreetMap sometimes has the same camp twice (a pin and an outline, or two pins): show it once,
+      // keeping the record with more details. Only exact same names less than 300 m apart count as one camp.
+      const twins = new Set(), byName = new Map(); aliasOf.clear();
+      for (const c of d.camps) {
+        const n = String(c[3]?.name || "").toLowerCase().replace(/\s+/g, " ").trim(); if (!n) continue;
+        (byName.get(n) || byName.set(n, []).get(n)).push(c);
+      }
+      const richness = (c) => Object.keys(c[3] || {}).length + (String(c[0]).startsWith("node/") ? 0.5 : 0);
+      for (const list of byName.values()) {
+        if (list.length < 2) continue;
+        list.sort((a, b) => a[1] - b[1]);
+        for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length && list[j][1] - list[i][1] < 0.003; j++) {
+          const a = list[i], b = list[j];
+          if (twins.has(a[0]) || twins.has(b[0]) || hav([a[1], a[2]], [b[1], b[2]]) >= 300) continue;
+          const keep = richness(a) >= richness(b) ? a : b, drop = keep === a ? b : a;
+          twins.add(drop[0]); (aliasOf.get(keep[0]) || aliasOf.set(keep[0], []).get(keep[0])).push(drop[0]);
+        }
+      }
+      twinCount = twins.size;
+      d.camps.forEach((c) => { if (!twins.has(c[0])) put("camps", c[1], c[2], c); });
       (d.ramps || []).forEach((p, i) => put("ramps", p[0], p[1], { id: `ramp/${i}`, lat: p[0], lon: p[1] }));
       (d.dumps || []).forEach((p, i) => put("dumps", p[0], p[1], { id: `dump/${i}`, lat: p[0], lon: p[1] }));
       (d.fuel || []).forEach((p, i) => put("fuel", p[0], p[1], { id: `fuel/${i}`, lat: p[0], lon: p[1], name: p[2] || "Fuel station", addr: "", fuel: null, f: p[3] || "" }));
@@ -1176,10 +1207,18 @@
       ready: () => (ready ||= load()),
       has: () => !!raw,
       inArea,
-      info: () => (raw ? { count: raw.camps.length, built: raw.built } : null),
+      info: () => (raw ? { count: raw.camps.length - twinCount, built: raw.built } : null),
       waterIn: (bb) => { if (!grid) return []; const out = []; for (const g of cells(bb)) for (const w of g.water) if (w.lat >= bb[0] && w.lat <= bb[2] && w.lon >= bb[1] && w.lon <= bb[3]) out.push({ ...w }); return out; },
       lowIn: (bb) => { if (!grid) return []; const out = []; for (const g of cells(bb)) for (const w of g.low) if (w.lat >= bb[0] && w.lat <= bb[2] && w.lon >= bb[1] && w.lon <= bb[3]) out.push({ ...w }); return out; },
       townNear,
+      aliasesOf: (id) => aliasOf.get(id) || [],
+      // towns whose name starts with what was typed (bigger towns first), for searching with no signal
+      townsLike: (q, n = 6) => {
+        if (!raw?.towns) return [];
+        const k = String(q).toLowerCase().trim(); if (k.length < 2) return [];
+        return raw.towns.filter((t) => String(t[2]).toLowerCase().startsWith(k)).sort((a, b) => (b[3] || 1) - (a[3] || 1)).slice(0, n)
+          .map((t) => ({ name: t[2], area: window.CFGeo ? String(CFGeo.STATE_NAME?.[CFGeo.stateAt(t[0], t[1])] || "").replace(/^the /, "") : "", lat: t[0], lon: t[1] }));
+      },
       townsIn: (bb) => { if (!grid) return []; const out = []; for (const g of cells(bb)) for (const t of g.towns) if (t.lat >= bb[0] && t.lat <= bb[2] && t.lon >= bb[1] && t.lon <= bb[3]) out.push(t); return out; },
       fuelInBox: (bb) => { if (!grid) return []; const out = []; for (const g of cells(bb)) for (const f of g.fuel) if (f.lat >= bb[0] && f.lat <= bb[2] && f.lon >= bb[1] && f.lon <= bb[3]) out.push(f); return out; },
       fuelIn: (pt, radius) => { if (!grid) return []; const d = radius / 100000; const out = []; for (const g of cells([pt.lat - d, pt.lon - d, pt.lat + d, pt.lon + d])) for (const f of g.fuel) if (hav([pt.lat, pt.lon], [f.lat, f.lon]) <= radius) out.push({ ...f }); return out; },
@@ -1350,7 +1389,7 @@
       if (camp) used.add(ukey(camp));
       prevAlong = camp ? camp.along : target;
       const altPool = list.slice(1);
-      picks.push({ target, camp, alts: [...altPool.filter(goodCamp), ...altPool.filter((c) => !goodCamp(c))].slice(0, 6), ...(isTurn ? { turnPick: true } : {}), warn: camp ? warn : "No camps found for this night. Try a bigger detour or fewer must-haves." });
+      picks.push({ target, camp, alts: [...altPool.filter(goodCamp), ...altPool.filter((c) => !goodCamp(c))].slice(0, 6), ...(isTurn ? { turnPick: true } : {}), warn: camp ? warn : opts.fourwd ? "No camp is recorded near here. On remote tracks, check your permits and track notes for where you're allowed to camp." : "No camps found for this night. Try a bigger detour or fewer must-haves." });
     }
     // "Need a refresh" nights: a real bed instead of camping
     const want = new Set();
@@ -1465,7 +1504,11 @@
   }
   const satBase = L.tileLayer(ESRI, { ...backdropOpts, maxNativeZoom: 8, className: "tiles-backdrop" });
   const sat = L.tileLayer(ESRI, { ...tileOpts, attribution: 'Powered by <a href="https://www.esri.com/">Esri</a> · Imagery © Esri, Maxar, Earthstar Geographics' });
-  if (!SAT_OK) { document.querySelectorAll("#layerMenu .lm-styles").forEach((b) => { b.style.display = "none"; }); const ss = document.getElementById("stSat"); ss?.closest("label, .st-row, li")?.style.setProperty("display", "none"); }
+  if (!SAT_OK) {
+    document.querySelectorAll("#layerMenu .lm-styles").forEach((b) => { b.style.display = "none"; });
+    const ss = document.getElementById("stSat"); ss?.closest("label, .st-row, li")?.style.setProperty("display", "none");
+    const dv = document.getElementById("dvSat"); if (dv) dv.hidden = true;   // the driving tray's Satellite button did nothing without a key
+  }
   streetBase.addTo(map); street.addTo(map);
   let onSat = false;
   function setSat(on) {
@@ -1765,7 +1808,7 @@
     if (!navigator.geolocation) { toast("Location isn't available on this device"); onFail?.(); return; }
     navigator.geolocation.getCurrentPosition(
       (pos) => { onPosition(pos); store.set("cf-loc-ok", true); startTracking(); then(me); },
-      () => { toast("Turn on location for Camp Finder in your phone's settings"); onFail?.(); },
+      (err) => { toast(err && err.code === 1 ? "Turn on location for Camp Finder in your phone's settings" : "Couldn't find your location. Try again in a moment."); onFail?.(); },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 }
     );
   }
@@ -2008,12 +2051,15 @@
   document.addEventListener("click", (e) => { if (e.target.closest("[data-me-back]")) setView("me"); });
 
   // ---------------------------------------------------------------- form controls
-  const prefs = store.get("cf-prefs", { wants: ["toilets"], exWants: [], rig: "camper", exType: "all" });
+  const prefs = store.get("cf-prefs", { wants: ["toilets"], exWants: [], rig: "camper", exType: "camps" });
+  // the Map tab shows camps (free, bush and national park camps) unless you pick caravan parks: "All" in 1.0.6 becomes "Camps"
+  if (prefs.exType === "all") prefs.exType = "camps";
+  else if (!prefs.exType) prefs.exType = prefs.exFree ? "free" : "camps";
   $("#rigs").innerHTML = RIGS.map((r) => `<label class="rig"><input type="radio" name="rig" value="${r.id}" ${r.id === prefs.rig ? "checked" : ""}><span>${icon(r.id)}${r.label}</span></label>`).join("");
   $("#planWants").innerHTML = AMENITIES.map((a) => `<label><input type="checkbox" value="${a.id}" ${prefs.wants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id], "ic sm")}${esc(a.label)}</span></label>`).join("");
   // Map tab filters: the three kinds of stay up front, everything else behind "More filters"
   $("#explorePills").innerHTML =
-    `<div class="pills ex-stay">${[["all", "All"], ["free", "Free camps"], ["parks", "Caravan parks"]].map(([v, l]) => `<label class="pill stay"><input type="radio" name="exType" value="${v}" ${(prefs.exType || (prefs.exFree ? "free" : "all")) === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+    `<div class="pills ex-stay">${[["camps", "Camps"], ["free", "Free only"], ["parks", "Caravan parks"]].map(([v, l]) => `<label class="pill stay"><input type="radio" name="exType" value="${v}" ${prefs.exType === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
     <details class="ex-more" id="exMore"><summary><span>More filters</span><span class="count" id="exMoreN" hidden></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></summary>
       <div class="pills">${AMENITIES.map((a) => `<label class="pill"><input type="checkbox" value="${a.id}" ${prefs.exWants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id])}${SHORT[a.id]}</span></label>`).join("")}${MORE_FILTERS.map((f) => `<label class="pill more"><input type="checkbox" data-more="${f.id}" ${(prefs.exMore || []).includes(f.id) ? "checked" : ""}><span><i aria-hidden="true">${f.icon}</i>${esc(f.label)}</span></label>`).join("")}</div>
     </details>`;
@@ -2024,7 +2070,7 @@
   const radio = (name) => $(`input[name="${name}"]:checked`)?.value;
   const wantsOf = (el) => $$("input[value]:checked", el).map((i) => i.value).filter((v) => AMENITIES.some((a) => a.id === v));
   function savePrefs() {
-    Object.assign(prefs, { wants: wantsOf($("#planWants")), exWants: wantsOf($("#explorePills")), exMore: moreOf(), rig: radio("rig"), exType: radio("exType") || "all", fourwd: $("#fourwd").checked });
+    Object.assign(prefs, { wants: wantsOf($("#planWants")), exWants: wantsOf($("#explorePills")), exMore: moreOf(), rig: radio("rig"), exType: radio("exType") || "camps", fourwd: $("#fourwd").checked });
     store.set("cf-prefs", prefs); paintCars();
   }
   $("#rigs").addEventListener("change", () => { prefs.rig = radio("rig") || prefs.rig; store.set("cf-prefs", prefs); paintCars(); });
@@ -2347,7 +2393,6 @@
       blurb: g.editorialSummary?.text || g.primaryTypeDisplayName?.text || "Popular with visitors", rating: g.rating, count: g.userRatingCount, uri: g.googleMapsUri, star: g.userRatingCount > 3000 ? 3 : 2 }));
     p._gpois = perLeg(p.line, out, 25000, true); p._pois = null;
     return p._gpois;
-    return out;
   }
   function openPois(focusId) {
     const p = plan; if (!p) return;
@@ -2375,7 +2420,7 @@
     const updateBtn = () => { const n = draft.size; $("#poiApply").textContent = n ? `Add ${n} to my trip` : seeIds.size ? "Remove all from my trip" : "Pick the ones you want to see"; $("#poiApply").disabled = !n && !seeIds.size; };
     showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">Things to see on the way</h2>
       <p class="d-kind">${p.line.turn ? "Pick what you want to see on the way there and on the way back. Sights on a road you drive both ways show in both lists." : "Popular sights near your route, in the order you'll pass them. Tick the ones you want and we'll route you past them."}</p>
-      <p class="help" id="poiMore">${CFG.googleKey ? `<span class="spinner"></span>Finding the most popular spots on Google…` : ""}</p>
+      <p class="help" id="poiMore">${CFG.googleKey && isPro() ? `<span class="spinner"></span>Finding the most popular spots on Google…` : ""}</p>
       <ul class="poi-list" id="poiList"></ul>
       <div class="poi-bar"><button class="cta" type="button" id="poiApply">Pick the ones you want to see</button></div></div>`);
     draw();
@@ -2974,6 +3019,7 @@
     const d = $("#detail");
     if (d.hidden) detailReturn = document.activeElement;
     $("#detailBody").innerHTML = html; d.hidden = false; d.scrollTop = 0; $("#app").classList.add("detail-open");
+    coverSync();   // a screen that just closed (like sign in, opening the terms) must let go first, or the focus can't land
     if (!d.contains(document.activeElement) || document.activeElement === $("#detailBody")) focusDetail();
   }
   // the panel's title gets focus, so a screen reader starts reading there and Tab moves through the panel
@@ -3107,7 +3153,7 @@
     });
     wireCheckins(c);
     $("#reportCamp")?.addEventListener("click", async (e) => {
-      if (!window.CFCloud?.signedIn()) return toast("Sign in under Me to report a camp");
+      if (!window.CFCloud?.signedIn()) { toast("Sign in (free) to report a camp"); return goSignIn(); }
       try { await window.CFCloud.reportCamp(c.cloudId); e.currentTarget.disabled = true; e.currentTarget.textContent = "Reported"; toast("Thanks. Camps with several reports are hidden."); }
       catch { toast("Couldn't send the report. Try again later."); }
     });
@@ -3155,7 +3201,7 @@
     if (ownPhoto) { const f = ownPhoto.match(/\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/)?.[1]; add([{ src: ownPhoto, href: f ? `https://commons.wikimedia.org/wiki/File:${f}` : ownPhoto, credit: "Wikimedia Commons · tap for photographer and licence" }]); }
     render(false);
     const jobs = [
-      soon(window.CFCloud?.enabled ? window.CFCloud.photosFor(key) : Promise.resolve([]), 8000, []).then((l) => l.filter((p) => p.mine || !hiddenTravellers().has(p.user_id)).map((p) => ({ src: p.url, credit: "Traveller photo", mine: p.mine, id: p.id, uid: p.user_id }))),
+      soon(window.CFCloud?.enabled ? window.CFCloud.photosFor(campKeys(key)) : Promise.resolve([]), 8000, []).then((l) => l.filter((p) => p.mine || !hiddenTravellers().has(p.user_id)).map((p) => ({ src: p.url, credit: "Traveller photo", mine: p.mine, id: p.id, uid: p.user_id }))),
       soon(googlePhotos(c, 3), 12000, []),
       soon(photosNear(c), 10000, []).then((l) => l.map((p) => ({ src: p.thumb, href: p.page, credit: `Nearby · ${[p.by, p.lic, "Wikimedia Commons"].filter(Boolean).join(" · ")}` }))),
     ];
@@ -3316,7 +3362,7 @@
   async function firstPhoto(c) {
     if (firstPhotoCache.has(c.id)) return firstPhotoCache.get(c.id);
     let src = c.photo || "";
-    if (!src && window.CFCloud?.enabled) { try { src = (await window.CFCloud.photosFor(c.id))[0]?.url || ""; } catch {} }
+    if (!src && window.CFCloud?.enabled) { try { src = (await window.CFCloud.photosFor(campKeys(c.id)))[0]?.url || ""; } catch {} }
     if (!src) { try { src = (await soon(googlePhotos(c, 1), 8000, []))[0]?.src || ""; } catch {} }
     if (!src) { try { src = (await soon(photosNear(c), 8000, []))[0]?.thumb || ""; } catch {} }
     firstPhotoCache.set(c.id, src);
@@ -3362,8 +3408,11 @@
       const keys = [...pendingStars]; pendingStars.clear();
       if (keys.length) {
         try {
-          const res = await window.CFCloud.ratingSummaries(keys);
-          keys.forEach((k) => ratingCache.set(k, res[k] || { avg: 0, n: 0 }));
+          const res = await window.CFCloud.ratingSummaries([...new Set(keys.flatMap((k) => campKeys(k)))]);
+          keys.forEach((k) => {
+            const parts = campKeys(k).map((x) => res[x]).filter((r) => r && r.n), n = parts.reduce((a, r) => a + r.n, 0);
+            ratingCache.set(k, n ? { avg: parts.reduce((a, r) => a + r.avg * r.n, 0) / n, n } : { avg: 0, n: 0 });
+          });
         } catch { return; }
       }
       document.querySelectorAll(".cc-stars[data-rk]").forEach((el) => { const r = ratingCache.get(el.dataset.rk); if (r && r.n && !el.innerHTML) el.innerHTML = `<i>★</i>${r.avg.toFixed(1)} <small>(${r.n})</small> · `; });
@@ -3380,7 +3429,7 @@
       return;
     }
     let data;
-    try { data = await window.CFCloud.ratingsFor(c.id); } catch { $("#rateCount").textContent = "Ratings couldn't load just now."; return; }
+    try { data = await window.CFCloud.ratingsFor(campKeys(c.id)); } catch { $("#rateCount").textContent = "Ratings couldn't load just now."; return; }
     if (!$("#rateBox") || $("#rateBox") !== box) return;
     ratingCache.set(c.id, { avg: data.avg, n: data.n });
     const mine = data.mine, hid = hiddenTravellers();
@@ -3416,6 +3465,8 @@
       e.currentTarget.disabled = true;
       try {
         await window.CFCloud.rate(c.id, picked, $("#rateText").value.trim(), prefs.rig || "");
+        // one rating per traveller per camp: drop yours on a hidden duplicate listing of this camp
+        for (const k of campKeys(c.id).slice(1)) await window.CFCloud.deleteRating(k).catch(() => {});
         toast("Thanks for rating this camp");
         ratingCache.delete(c.id);
         wireRating(c);
@@ -3423,7 +3474,7 @@
     });
     renderGoogleRating(c, gPlace.get(c.id));
     $("#rateDel")?.addEventListener("click", async () => {
-      try { await window.CFCloud.deleteRating(c.id); ratingCache.delete(c.id); wireRating(c); toast("Rating removed"); } catch { toast("Couldn't remove it right now"); }
+      try { for (const k of campKeys(c.id)) await window.CFCloud.deleteRating(k); ratingCache.delete(c.id); wireRating(c); toast("Rating removed"); } catch { toast("Couldn't remove it right now"); }
     });
   }
 
@@ -3579,19 +3630,26 @@
   }
   function renderExplore() {
     if (view !== "explore" || map.getZoom() < CFG.exploreMinZoom) return;
-    const exType = radio("exType") || "all", freeOnly = exType === "free", parksOnly = exType === "parks", rig = prefs.rig, wants = wantsOf($("#explorePills")), more = moreOf();
+    const exType = radio("exType") || "camps", freeOnly = exType === "free", parksOnly = exType === "parks", campsOnly = exType === "camps", rig = prefs.rig, wants = wantsOf($("#explorePills")), more = moreOf();
     const b = map.getBounds(), ctr = map.getCenter();
     const inView = exploreCamps.filter((c) => b.contains([c.lat, c.lon]));
     if (parksOnly) topUpParks(b);   // ask Google Maps for any park we don't already know about
-    const shown = inView.filter((c) => (!freeOnly || c.cost === "free") && (!parksOnly || c.cpark) && rigOK(c, rig) && missing(c, wants).length === 0 && more.every((f) => moreOK(c, f)) && layerOK(c));
+    const shown = inView.filter((c) => (!freeOnly || c.cost === "free") && (!parksOnly || c.cpark) && (!campsOnly || !c.cpark) && rigOK(c, rig) && missing(c, wants).length === 0 && more.every((f) => moreOK(c, f)) && layerOK(c));
     shown.forEach((c) => (c._d = hav([ctr.lat, ctr.lng], [c.lat, c.lon])));
-    const mode = parksOnly ? "parks" : freeOnly ? "free" : "any";
+    const mode = parksOnly ? "parks" : freeOnly ? "free" : "cheap";
     shown.sort((a, b2) => score(b2, wants, mode) - score(a, wants, mode) || a._d - b2._d);
     syncExploreMarkers(shown);
-    const hidden = inView.length - shown.length;
+    // caravan parks left out of "Camps" aren't "hidden by your filters": they're one tap away under Caravan parks
+    const parksHere = campsOnly ? inView.filter((c) => c.cpark).length : 0, others = inView.length - parksHere;
+    // the ones left out only because they don't suit your rig (set under Options on the Trip tab) are named as that
+    const rigOut = inView.filter((c) => !rigOK(c, rig) && (!campsOnly || !c.cpark) && (!freeOnly || c.cost === "free") && (!parksOnly || c.cpark)).length;
+    const hidden = others - shown.length, byFilters = Math.max(0, hidden - rigOut);
+    const rigName = rigLabel(rig).toLowerCase();
+    const leftOut = [byFilters > 0 ? `${byFilters} more hidden by your filters` : "", rigOut > 0 && rigName ? `${rigOut} more not suited to your ${rigName}` : ""].filter(Boolean).join(", ");
     $("#exploreCount").textContent = shown.length
-      ? `${shown.length} ${parksOnly ? `caravan park${shown.length === 1 ? "" : "s"}` : `${freeOnly ? "free " : ""}camp${shown.length === 1 ? "" : "s"}`} on the map${hidden ? `, ${hidden} more hidden by your filters` : ""}`
-      : inView.length ? `${inView.length} camp${inView.length === 1 ? "" : "s"} here, but none match your filters.` : "No camps recorded in this area yet.";
+      ? `${shown.length} ${parksOnly ? `caravan park${shown.length === 1 ? "" : "s"}` : `${freeOnly ? "free " : ""}camp${shown.length === 1 ? "" : "s"}`} on the map${leftOut ? `, ${leftOut}` : ""}`
+      : parksHere && !others ? `Only caravan parks here. Tap Caravan parks to see ${parksHere === 1 ? "it" : "them"}.`
+      : others ? `${others} camp${others === 1 ? "" : "s"} here, but none match your filters.` : "No camps recorded in this area yet.";
     const gNear = guidesNear([[ctr.lat, ctr.lng]]);
     const rc = rulesNear(ctr.lat, ctr.lng);
     $("#exploreRule").innerHTML = gNear.map((g) => guideCard(g, tripKey(plan))).join("") + rc.map((r) => `<div class="notice warn"><b>Local rule: ${esc(r.place)}</b><span>${esc(r.text)}</span><a href="${esc(r.src)}" target="_blank" rel="noopener">Source</a></div>`).join("");
@@ -4032,7 +4090,7 @@
         plan: { from: plan.from, to: plan.to, nights: plan.nights, opts: plan.opts, route: { distance: plan.route.distance, duration: plan.route.duration, geometry: plan.route.geometry }, picks: plan.picks.map((p) => ({ target: p.target, warn: p.warn, camp: p.camp?.id || null, alts: p.alts.map((a) => a.id) })), legs: steps },
       };
       await idb.put(pack);
-      toast(`Saved for offline: ${pack.camps.length} camps and directions`);
+      toast(`Saved for no signal: ${pack.camps.length} camps and directions`);
       refreshOfflinePill?.();
       btn.classList.add("is-on");
     } catch { toast("Couldn't save the download. Check your phone's storage."); }
@@ -4121,7 +4179,7 @@
     const cards = $$(".camp-card[data-id]:not([data-cw])");
     cards.forEach((el) => (el.dataset.cw = "1"));
     const ids = [...new Set(cards.map((el) => el.dataset.id))].filter((id) => !crowdCache.has(id));
-    if (ids.length) { try { const rows = await window.CFCloud.crowdFor(ids); ids.forEach((id) => crowdCache.set(id, rows.find((r) => r.camp_key === id) || null)); } catch { return; } }
+    if (ids.length) { try { const rows = await window.CFCloud.crowdFor([...new Set(ids.flatMap((id) => campKeys(id)))]); ids.forEach((id) => { const ks = campKeys(id); crowdCache.set(id, rows.find((r) => ks.includes(r.camp_key)) || null); }); } catch { return; } }
     cards.forEach((el) => { const r = crowdCache.get(el.dataset.id), line = r && crowdLine(r); if (line && el.isConnected && !el.querySelector(".cc-crowd")) el.querySelector(".cc-meta")?.insertAdjacentHTML("beforeend", `<span class="cc-crowd ${crowdOf(r)}">${esc(CROWD_TEXT[crowdOf(r)])} now</span>`); });
   }
   function ago(iso) {
@@ -4133,7 +4191,7 @@
     const box = $("#checkinBox"); if (!box) return;
     const latest = $("#ciLatest");
     if (!window.CFCloud?.enabled) { latest.textContent = "Check-ins will appear here once sharing is switched on."; }
-    else { latest.textContent = "Loading…"; window.CFCloud.latestCheckins(c.id).then((list) => {
+    else { latest.textContent = "Loading…"; window.CFCloud.latestCheckins(campKeys(c.id)).then((list) => {
       if (!$("#ciLatest")) return;
       const cw = list.find((r) => crowdLine(r)), plain = list.filter((r) => !crowdOf(r));
       if (cw) { $("#crowdNow").hidden = false; $("#crowdNow").textContent = crowdLine(cw); }
@@ -4148,7 +4206,7 @@
       }
       const b = e.target.closest("[data-ci]"); if (!b) return;
       if (!window.CFCloud?.enabled) return toast("Check-ins aren't switched on in this version yet");
-      if (!window.CFCloud.signedIn()) return toast("Sign in under Me to report");
+      if (!window.CFCloud.signedIn()) { toast("Sign in (free) to report"); return goSignIn(); }
       try {
         await window.CFCloud.checkin(c.id, b.dataset.ci);
         latest.textContent = `${CI_TEXT[b.dataset.ci]}, reported today by you`;
@@ -4197,7 +4255,7 @@
     $("#acctForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = $("#acctEmail").value.trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = "msg is-error"; msg.textContent = "Enter your email address."; return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.className = "msg is-error"; msg.textContent = email ? "That email address doesn't look right. Check it and try again." : "Enter your email address."; return; }
       msg.className = "msg"; msg.innerHTML = `<span class="spinner"></span>Sending your sign-in email`;
       try { await C.sendCode(email); msg.innerHTML = `Email sent to <b>${esc(email)}</b>. Open it <b>on this phone</b> and tap the sign-in link. It brings you straight back here, signed in.<br><small>If your email shows a 6-digit code instead, type it below.</small>`; $("#acctCodeRow").hidden = false; }
       catch (err) { msg.className = "msg is-error"; msg.textContent = err.message; }
@@ -4554,7 +4612,7 @@
   function paintTripMore() {
     const el = $("#tripMoreSum"); if (!el || !plan) return;
     const t = plan.picks.length ? tripCosts(plan) : null;
-    const txt = `${t ? `Trip cost about ${money(t.total)} · ` : ""}bookings, things to see, other ways to go`;
+    const txt = `${t ? `Trip cost about ${money(t.total)} · ` : ""}bookings, things to see, route options`;
     el.textContent = txt[0].toUpperCase() + txt.slice(1);
   }
   function renderBudget() {
@@ -4589,7 +4647,7 @@
       <h3 class="h2">Nights</h3>
       ${t.nightsList.map((n) => row(`Night ${n.i + 1}: ${esc(n.name)}${n.n > 1 ? ` × ${n.n}` : ""}`, n.v ? (n.known ? money(n.v) : "~" + money(n.v)) : "Free", esc(n.why))).join("")}
       ${t.daily ? `<h3 class="h2">Spending money</h3>${row(`${t.days} days at ${money(settings.daily)}`, money(t.daily))}` : ""}
-      <p class="caveat">Prices marked ~ are estimates from Camp Finder's price guide (updated ${esc(PRICES.updated || "regularly")}), used when a place doesn't list its price. Fuel uses live government price feeds (WA, NSW, TAS, QLD) and Google Maps prices where available. Always check the price when you book.</p>
+      <p class="caveat">Prices marked ~ are estimates from Camp Finder's price guide (updated ${esc(priceDate())}), used when a place doesn't list its price. Fuel uses live government price feeds (WA, NSW, TAS, QLD) and Google Maps prices where available. Always check the price when you book.</p>
       <button class="btn" type="button" id="brSettings">${icon("gear")}Change vehicle, fuel price or budget</button>
     </div>`);
     $("#brSettings").addEventListener("click", () => { setView("settings"); $$(".set-fold").slice(0, 1).forEach((d) => (d.open = true)); });
@@ -4597,6 +4655,8 @@
 
   // ================================================================ price guide (reviewed monthly), fuel stops, refresh nights
   let PRICES = { updated: "", fuel: { ...DEFAULT_PRICE }, stay: { camp_paid: 30, national_park_person: 7.75, caravan_powered: 45, caravan_unpowered: 35, cabin: 135, motel: 155, hotel: 210, bougie: 280 } };
+  // "2026-12-01" reads better as "1 Dec 2026"
+  const priceDate = () => { const d = PRICES?.updated && new Date(`${PRICES.updated}T00:00:00`); return d && !isNaN(d) ? d.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" }) : "regularly"; };
   (async () => {
     const ok = (d) => d && d.stay && d.fuel;
     let best = null;
@@ -4673,6 +4733,17 @@
       const pts = [0.35, 0.8].map((f) => pointAt(p.line, lo + (hi - lo) * f));
       const found = new Map();
       for (const pt of pts) for (const st of await stationsNear(pt, 25000)) found.set(st.id, st);
+      // the built-in list is on the phone, so look along the whole stretch, not just around those two points:
+      // out bush the roadhouses can sit between them (the Nullarbor, the Savannah Way)
+      if (campDB.fuelIn) {
+        const have = [...found.values()];
+        for (let a = pos + range * 0.3; a < Math.min(p.line.total, pos + range * 0.95); a += 30000) {
+          for (const st of campDB.fuelIn(pointAt(p.line, a), 20000)) {
+            if (found.has(st.id) || have.some((h) => hav([h.lat, h.lon], [st.lat, st.lon]) < 150)) continue;
+            found.set(st.id, st); have.push(st);
+          }
+        }
+      }
       const cands = perLeg(p.line, [...found.values()], 6000).filter((st) => st.along > pos + range * 0.3 && st.along < pos + range * 0.95);
       if (!cands.length) {
         out.push({ along: lo, warn: true, options: [], text: `No fuel found between ${km(lo)} and ${km(hi)} from the start. Fill up before this stretch and carry spare fuel.` });
@@ -5325,8 +5396,13 @@
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap to end"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "End"; }, 3000); return; }
     return finishJourney();
   }
+  let finishing = false;   // a quick third tap on "Tap to end" mustn't end the same journey twice
   async function finishJourney() {
-    if (!journey) return;
+    if (!journey || finishing) return;
+    finishing = true;
+    try { await finishJourneyNow(); } finally { finishing = false; }
+  }
+  async function finishJourneyNow() {
     await syncJourney();
     if (!journey) return;
     await jcall("stop");
@@ -5357,7 +5433,7 @@
       $("#apYes").textContent = yes; $("#apNo").textContent = no;
       $("#apCancel").hidden = !cancel; $("#apCancel").textContent = cancel || "Cancel";
       const back = document.activeElement;
-      const done = (v) => { pop.hidden = true; document.removeEventListener("keydown", key, true); pop.onclick = null; try { back?.focus?.({ preventScroll: true }); } catch { /* gone */ } resolve(v); };
+      const done = (v) => { pop.hidden = true; coverSync(); document.removeEventListener("keydown", key, true); pop.onclick = null; try { back?.focus?.({ preventScroll: true }); } catch { /* gone */ } resolve(v); };
       const key = (e) => {
         if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); done("dismiss"); return; }
         if (e.key !== "Tab") return;
@@ -5834,7 +5910,7 @@
     let all = [];
     try { all = (await jkv.all()).sort((a, b) => b.started.localeCompare(a.started)); } catch {}
     box.innerHTML = all.length ? all.map((j) => `<li class="trip-item">
-        <b>${esc(j.name)}${j.ended ? "" : " · on now"}</b>
+        <b>${esc(j.name)}${j.ended ? "" : " (on now)"}</b>
         <span class="help">${new Date(j.started).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })} · ${km(trackKm(j.points))} · ${j.notes.length} entr${j.notes.length === 1 ? "y" : "ies"}</span>
         <span class="row"><button class="btn" type="button" data-journal="${esc(j.id)}">Open</button></span>
       </li>`).join("") : `<li class="empty">Start a journey from a trip and it's recorded here automatically, with your notes and photos.</li>`;
@@ -6024,7 +6100,7 @@
       for (const r of list) (by[r.carrier] ||= []).push(r);
       sum.innerHTML = CARRIERS.filter(([k]) => by[k]).map(([k, n]) => { const r = by[k]; const avg = r.reduce((a, x) => a + x.bars, 0) / r.length; return `<span class="sig ${avg >= 2.5 ? "good" : avg >= 1 ? "ok" : "none"}">${n}: ${avg >= 2.5 ? "good" : avg >= 1 ? "weak" : "none"} <small>(${r.length})</small></span>`; }).join("") || `<span class="help">No signal reports yet.</span>`;
     };
-    if (window.CFCloud?.enabled) window.CFCloud.signalFor(c.id).then(show).catch(() => {}); else show([]);
+    if (window.CFCloud?.enabled) window.CFCloud.signalFor(campKeys(c.id)).then(show).catch(() => {}); else show([]);
     let carrier = null;
     box.addEventListener("click", async (e) => {
       const cb = e.target.closest("[data-carrier]"), bb = e.target.closest("[data-bars]");
@@ -6032,7 +6108,7 @@
       if (bb && carrier) {
         if (!window.CFCloud?.enabled) return toast("Signal reports are coming soon");
         if (!window.CFCloud.signedIn()) { toast("Sign in (free) to report signal"); return goSignIn(); }
-        try { await window.CFCloud.reportSignal(c.id, carrier, +bb.dataset.bars); toast("Thanks, that helps other travellers"); window.CFCloud.signalFor(c.id).then(show); $("#sigBars").hidden = true; }
+        try { await window.CFCloud.reportSignal(c.id, carrier, +bb.dataset.bars); toast("Thanks, that helps other travellers"); window.CFCloud.signalFor(campKeys(c.id)).then(show); $("#sigBars").hidden = true; }
         catch { toast("Couldn't send that. Try again with signal."); }
       }
     });
@@ -6112,7 +6188,7 @@
     campFeat.load();
     const ask = (pt) => {
       const sun = sunTimes(pt.lat, pt.lon), leftMin = (sun - Date.now()) / 60000;
-      const sunLine = leftMin > 0 ? `Sunset ${clock(sun)} · ${leftMin >= 60 ? `${Math.floor(leftMin / 60)} h ${Math.round(leftMin % 60)} min` : `${Math.round(leftMin)} min`} of daylight left` : "It's already dark, so we'll keep it close";
+      const sunLine = leftMin > 0 ? `Sunset ${clock(sun)} · ${hrs(leftMin * 60)} of daylight left` : "It's already dark, so we'll keep it close";
       const reach = () => q.hours * 3600 * 22;   // rough metres you can cover (about 80 km/h on the road)
       const places = ctPlaces(pt, reach());
       showDetail(`<div class="d-pad ct" style="padding-top:22px"><h2 class="d-title">Camp tonight</h2><p class="d-kind">🌅 ${esc(sunLine)}</p>
@@ -6593,7 +6669,7 @@
       };
       $("#lgSend").onclick = async () => {
         const email = $("#lgEmail").value.trim();
-        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "Enter your email address"; return; }
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = email ? "That email address doesn't look right. Check it and try again." : "Enter your email address."; return; }
         $("#lgSend").disabled = true; msg.innerHTML = `<span class="spinner"></span>Sending`;
         try {
           await C.sendCode(email);
@@ -6638,7 +6714,7 @@
     if (nativeMaps) { mapsIndex().then(() => renderStateMaps(focus)); nativeMaps.postMessage({ cmd: "list" }); }
     const savedMaps = [...mapsState.have.keys()].map((id) => stateMapById(id)?.short).filter(Boolean);
     const built = s.info ? new Date(s.info.built).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
-    showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">Offline use</h2><p class="d-kind">Get ready before you lose signal</p>
+    showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">Maps for no signal</h2><p class="d-kind">Get ready before you lose signal</p>
       <div class="off-status">
         <div><span class="ok">✅</span><span><b>${s.info ? s.info.count.toLocaleString("en-AU") : "All"} camps across Australia</b><small>Always on your phone, with fuel, water and dump points. Updated ${esc(built)}.</small></span></div>
         <div><span class="ok">${s.trips ? "✅" : "⬜"}</span><span><b>${s.trips ? `${s.trips} trip${s.trips > 1 ? "s" : ""} downloaded` : "No trips downloaded yet"}</b><small>A downloaded trip keeps your route, turn-by-turn directions, camps and fuel stops.</small></span></div>
@@ -6701,7 +6777,7 @@
       </form></div>`);
     $("#fbForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const text = $("#fbText").value.trim(); if (!text) return;
+      const text = $("#fbText").value.trim(); if (!text) { $("#fbMsg").textContent = "Type your feedback first."; $("#fbText").focus(); return; }
       const btn = e.target.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = "Sending…";
       const device = { ua: navigator.userAgent.slice(0, 300), screen: `${screen.width}x${screen.height}@${devicePixelRatio}`, native: !!window.webkit?.messageHandlers?.journey, simple: !!settings.simple, rig: prefs.rig, car: [settings.make, settings.model].filter(Boolean).join(" "), online: navigator.onLine, view, data: campDB.info()?.built || "", lang: navigator.language };
       try {
@@ -6752,7 +6828,7 @@
     const C = window.CFCloud;
     const info = campDB.info();
     $("#stData").textContent = info ? `Camp database: ${info.count.toLocaleString("en-AU")} camps, updated ${new Date(info.built).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}. Updates download automatically each week.` : "";
-    $("#stPrices").textContent = `Price guide for camps and stays updated ${PRICES.updated || "regularly"}. Fuel prices come live from the state government price schemes and Google Maps where available.`;
+    $("#stPrices").textContent = `Price guide for camps and stays updated ${priceDate()}. Fuel prices come live from the state government price schemes and Google Maps where available.`;
     renderVehicleSummary();
   }
   function renderVehicleSummary() {
@@ -6942,5 +7018,21 @@
     </div>`);
   }
 
+  // ---- While the sign-in screen, the welcome screens, the tutorial or a question popup is up, what's behind it
+  // can't be reached with the keyboard or VoiceOver (Tab used to go from the sign-in card into the map behind it)
+  function coverSync() {
+    const app = $("#app"); if (!app) return;
+    const shown = (el) => !!el && !el.hidden;
+    app.inert = ["#login", "#welcome", "#tour"].some((q) => shown(document.querySelector(q)));
+    const pop = ["#askPop", "#badgePop"].map((q) => $(q)).find(shown);
+    for (const c of app.children) c.inert = !!pop && c !== pop;
+  }
+  (() => {
+    const watch = (el) => el && new MutationObserver(coverSync).observe(el, { attributes: true, attributeFilter: ["hidden"] });
+    ["#login", "#welcome", "#askPop", "#badgePop"].forEach((q) => watch($(q)));
+    // the tutorial is built the first time it opens
+    new MutationObserver(() => { const t = document.querySelector("#tour"); if (t && !t.dataset.watched) { t.dataset.watched = "1"; watch(t); coverSync(); } }).observe(document.body, { childList: true });
+    coverSync();
+  })();
   window.__cf = { campDB, settings, fuelFor, campFee, campsAlong, nightQuality, goodCamp, openUtil, parseCoords, normalise, rigOK, has, score, stepText, makePlan, buildLine, project, sample, parseElements, enrich };
 })();

@@ -346,7 +346,7 @@ a { color: inherit; }
 .crosshair { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); color: #5B3FA8; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
 .crosshair .ic { width: 46px; height: 46px; fill: #fff; stroke-width: 2; }
 .crosshair::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: #5B3FA8; box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
-#app.pinning .map-tools, #app.pinning .tabbar { visibility: hidden; }
+#app.pinning .map-tools, #app.pinning .tabbar, #app.pinning .back-drive { visibility: hidden; }
 @media (min-width: 900px) { .pin-bar { left: 438px; right: auto; width: 420px; } }
 
 /* ---------- add form ---------- */
@@ -1894,3 +1894,5 @@ input[type="date"]:focus, input[type="time"]:focus { outline: 3px solid var(--fo
 .nb, .leg-warn { white-space: nowrap; }
 /* the fuel warning's title is a block; numbers inside its sentence stay in the sentence */
 .fuel-check p b { display: inline; font: inherit; font-weight: 800; }
+/* the floating close button sits over the top right of a panel: keep the first heading lines clear of it */
+#detailBody > .d-pad:first-child > :is(h1, h2, h3, p):nth-child(-n+2) { padding-right: 48px; }

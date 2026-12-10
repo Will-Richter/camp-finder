@@ -21,6 +21,8 @@
   const must = () => { if (!sb) throw new Error("Sharing isn't switched on in this version yet."); };
   const mustUser = () => { must(); if (!session) throw new Error("Sign in first."); };
   const fail = (error) => { if (error) throw new Error(error.message || "Something went wrong"); };
+  // one camp key, or several (a camp and its hidden duplicate listings)
+  const byKey = (q, key) => (Array.isArray(key) ? (key.length > 1 ? q.in("camp_key", key) : q.eq("camp_key", key[0])) : q.eq("camp_key", key));
 
   function toCamp(r) {
     const a = r.amenities || {}, s = r.suits || {};
@@ -137,6 +139,7 @@
       mustUser();
       const { error } = await sb.from("checkins").insert({ camp_key: key, status, note: note || null }); fail(error);
     },
+    // reads take one camp key, or a list (a camp and its hidden duplicate listings)
     // recent "how busy is it" reports for many camps at once (last 36 hours)
     async crowdFor(keys) {
       if (!sb || !keys.length) return [];
@@ -147,7 +150,7 @@
     },
     async latestCheckins(key) {
       if (!sb) return [];
-      const { data, error } = await sb.from("checkins").select("status,note,created_at").eq("camp_key", key).order("created_at", { ascending: false }).limit(5);
+      const { data, error } = await byKey(sb.from("checkins").select("status,note,created_at"), key).order("created_at", { ascending: false }).limit(5);
       fail(error);
       return data || [];
     },
@@ -162,7 +165,7 @@
     async deleteRating(key) { mustUser(); const { error } = await sb.from("ratings").delete().eq("camp_key", key).eq("user_id", session.user.id); fail(error); },
     async ratingsFor(key) {
       if (!sb) return { avg: 0, n: 0, list: [], mine: null };
-      const { data, error } = await sb.from("ratings").select("stars,review,rig,name,updated_at,user_id").eq("camp_key", key).order("updated_at", { ascending: false }).limit(50);
+      const { data, error } = await byKey(sb.from("ratings").select("stars,review,rig,name,updated_at,user_id"), key).order("updated_at", { ascending: false }).limit(50);
       fail(error);
       const list = data || [];
       const n = list.length, avg = n ? list.reduce((a, r) => a + r.stars, 0) / n : 0;
@@ -192,7 +195,7 @@
     },
     async photosFor(key) {
       if (!sb) return [];
-      const { data, error } = await sb.from("camp_photos").select("id,url,path,user_id,created_at").eq("camp_key", key).order("created_at", { ascending: false }).limit(30);
+      const { data, error } = await byKey(sb.from("camp_photos").select("id,url,path,user_id,created_at"), key).order("created_at", { ascending: false }).limit(30);
       if (error) return [];
       const me = session?.user?.id;
       return (data || []).map((p) => ({ ...p, mine: p.user_id === me }));
@@ -282,7 +285,7 @@
     // ---- phone signal at camps
     async signalFor(key) {
       if (!sb) return [];
-      const { data, error } = await sb.from("signal_reports").select("carrier,bars,created_at").eq("camp_key", key).order("created_at", { ascending: false }).limit(40);
+      const { data, error } = await byKey(sb.from("signal_reports").select("carrier,bars,created_at"), key).order("created_at", { ascending: false }).limit(40);
       if (error) return [];
       return data || [];
     },
