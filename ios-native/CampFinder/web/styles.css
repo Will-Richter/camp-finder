@@ -1896,3 +1896,16 @@ input[type="date"]:focus, input[type="time"]:focus { outline: 3px solid var(--fo
 .fuel-check p b { display: inline; font: inherit; font-weight: 800; }
 /* the floating close button sits over the top right of a panel: keep the first heading lines clear of it */
 #detailBody > .d-pad:first-child > :is(h1, h2, h3, p):nth-child(-n+2) { padding-right: 48px; }
+
+/* ---------- tow weight check ---------- */
+.tow-hint { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--sub); }
+.tow-est { margin-top: 12px; border-top: 1px solid var(--hair); padding-top: 10px; }
+.tow-est summary { cursor: pointer; font: 800 15px var(--display); color: var(--sign-text, var(--ink)); padding: 6px 0 10px; }
+.tow-res { list-style: none; padding: 0; margin: 0 0 6px; }
+.tow-line { display: flex; gap: 10px; align-items: flex-start; padding: 11px 2px; border-bottom: 1px solid var(--hair); }
+.tow-line > span { font-size: 18px; line-height: 1.2; flex: none; width: 22px; text-align: center; }
+.tow-line b { display: block; font: 800 15.5px/1.3 var(--display); color: var(--ink); }
+.tow-line small { display: block; font-size: 14px; line-height: 1.45; color: var(--sub); margin-top: 2px; }
+.tow-line.skip b { color: var(--sub); }
+.tow-over { display: inline; font-weight: 900; color: #A3261D; }
+@media (prefers-color-scheme: dark) { .tow-over { color: #FF8A7F; } }

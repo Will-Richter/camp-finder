@@ -570,6 +570,7 @@
         <div class="me-list" role="group" aria-labelledby="meH2">
           <button type="button" class="me-row" data-me="family"><span>Family sharing</span><small id="meFamN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
           <button type="button" class="me-row" data-me="drive" id="stDrive" hidden><span>Drive mode and CarPlay</span><small id="meDriveN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button type="button" class="me-row" data-me="tow"><span>Tow weight check</span><small id="meTowN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
           <button type="button" class="me-row" data-me="offline"><span>Maps for no signal</span><small id="meOffN"></small><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></button>
         </div>
         <h2 class="me-h" id="meH3">Settings</h2>
@@ -644,6 +645,7 @@
             <label>Total length (m)<input id="stLength" type="number" inputmode="decimal" min="3" max="30" step="0.1"></label>
           </div>
           <p class="help">Height includes roof racks, tents and the caravan or camper. Used to warn about low bridges and steep climbs on your route.</p>
+          <button class="btn line" type="button" id="stTowCheck">Check your tow weights</button>
           <label class="switch"><span><b>🐕 Travelling with a dog</b><small>Only pick dog-friendly camps and skip national parks</small></span><input type="checkbox" id="stDog"><i></i></label>
           <label class="switch"><span><b>🔔 Free camp alerts</b><small>A nudge in the afternoon when a good free camp is close, during a journey</small></span><input type="checkbox" id="stCampAlerts"><i></i></label>
         </div></details>
@@ -672,6 +674,13 @@
         </div></details>
 
         <p class="help" id="stPrices"></p>
+      </div>
+
+      <!-- Me: tow weight check -->
+      <div id="view-tow" class="view" hidden>
+        <button type="button" class="me-back" data-me-back><svg class="ic sm" aria-hidden="true"><use href="#i-back"/></svg>Me</button>
+        <h1 class="title">Tow weight check</h1>
+        <div id="towBox"></div>
       </div>
 
       <!-- Me: account, privacy and terms -->
@@ -757,6 +766,7 @@
 <script src="routes.js"></script>
 <script src="road.js"></script>
 <script src="trips.js"></script>
+<script src="tow.js"></script>
 <script src="legal.js"></script>
 <script src="tour.js"></script>
 <script src="app.js"></script>

@@ -74,7 +74,8 @@ Refunds: https://gonelappin.au/refunds.html
 
 Camp and track details come from OpenStreetMap, Queensland Parks and Australian government open data, and other travellers. Camps close, tracks change and rules vary, so always check signs, tides, permits and local rules.
 
-## What's new (1.0.7, build 31: ready 10 Dec 2026, not submitted yet)
+## What's new (1.0.7, build 32: ready 11 Dec 2026, not submitted yet)
+• New tow weight check (Me > Tow weight check): put in your car's and caravan's limits and weights, and see at a glance whether you're under your ATM, GVM, GCM, towing capacity and towball limit, and by how much.
 • The Map tab now shows camps first: free camps, bush camps and national park campgrounds. Caravan parks show when you tap Caravan parks.
 • The Near me widget lists free camps and rest areas first too, with caravan parks only when there's nothing else nearby.
 • Better fuel planning out bush: on long stretches like the Nullarbor it now finds the roadhouses between towns.

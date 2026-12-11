@@ -2022,7 +2022,7 @@
 
   // Three tabs: Trip, Map and Me. Me opens pages of its own (trips and camps, your car, your account), which keep the Me tab lit.
   let view = "plan";
-  const TAB_OF = { plan: "plan", explore: "explore", me: "me", saved: "me", settings: "me", account: "me" };
+  const TAB_OF = { plan: "plan", explore: "explore", me: "me", saved: "me", settings: "me", account: "me", tow: "me" };
   $$(".tabbtn").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
   function setView(v) {
     if (v === "discover") v = "plan";   // the ready-made trips live on the Trip tab now
@@ -2044,6 +2044,7 @@
     if (v === "saved") { renderSaved(); renderBadges(); }
     if (v === "settings" || v === "account") renderSettings();
     if (v === "account") renderAccount();
+    if (v === "tow") { const tb = $("#towBox"); if (tb && !tb.dataset.on) { window.CFTow?.mount(tb); tb.dataset.on = "1"; } }
     try { renderScope(); } catch { /* still starting up */ }
     moveInk();
   }
@@ -6849,6 +6850,7 @@
     $("#stFollow").addEventListener("change", (e) => { settings.follow = e.target.checked; saveSettings(); if (settings.follow) locate(() => setFollow(true)); else setFollow(false); });
     $("#stSat").addEventListener("change", (e) => { settings.sat = e.target.checked; saveSettings(); setMapMode(settings.sat ? "sat" : "map"); });
     $("#stWelcome").addEventListener("click", () => showWelcome());
+    $("#stTowCheck")?.addEventListener("click", () => setView("tow"));
     num("#stHeight", "height", 1.5, 4.6); num("#stLength", "length", 3, 30);
     $("#stDog").addEventListener("change", (e) => { settings.dog = e.target.checked; saveSettings(); toast(settings.dog ? "Dog mode on: plan a trip to see dog-friendly camps" : "Dog mode off"); });
     $("#stCampAlerts").addEventListener("change", (e) => { settings.campAlerts = e.target.checked; saveSettings(); });
@@ -6885,6 +6887,7 @@
     const car = settings.model ? `${settings.make === "Other" ? "" : settings.make + " "}${settings.model}` : "";
     $("#meCarN").textContent = [car, rigLabel(prefs.rig)].filter(Boolean).join(", ");
     $("#meBig").checked = !!settings.simple;
+    if ($("#meTowN")) $("#meTowN").textContent = window.CFTow ? window.CFTow.summary() : "";
     try { const m = [...mapsState.have.keys()].map((id) => stateMapById(id)?.short).filter(Boolean); $("#meOffN").textContent = m.length ? `${m.join(", ")} saved` : ""; } catch { /* maps not listed yet */ }
     paintPro();
   }
@@ -6894,6 +6897,7 @@
     if (k === "saved" || k === "journal" || k === "family") { setView("saved"); setSeg(k); }
     else if (k === "offline") openOffline();
     else if (k === "settings") setView("settings");
+    else if (k === "tow") setView("tow");
     else if (k === "account") setView("account");
     else if (k === "help") openHelp();
     // drive, pro and redeem keep the handlers they had as Settings cards
