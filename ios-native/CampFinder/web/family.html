@@ -62,7 +62,7 @@
         if (!marker) marker = L.marker([s.lat, s.lon], { icon }).addTo(map); else { marker.setLatLng([s.lat, s.lon]); marker.setIcon(icon); }
         if (first) { map.setView([s.lat, s.lon], 9); first = false; }
       } else $("#status").textContent = "Waiting for their first location update.";
-      $("#tonight").innerHTML = [t ? `On a trip: <b>${esc(t.from?.name)} → ${esc(t.to?.name)}</b>. Tonight: ${esc(t.tonight || "")}` : "", `${(st.km || 0).toLocaleString("en-AU")} km driven · ${(st.states || []).length} states · ${(st.badges || []).length} badges`].filter(Boolean).join("<br>");
+      $("#tonight").innerHTML = [t ? `On a trip: <b>${esc(t.from?.name)} → ${esc(t.to?.name)}</b>. Tonight: ${esc(t.tonight || "")}` : "", `${(Number(st.km) || 0).toLocaleString("en-AU")} km driven · ${Array.isArray(st.states) ? st.states.length : 0} states · ${Array.isArray(st.badges) ? st.badges.length : 0} badges`].filter(Boolean).join("<br>");
     } catch { if ($("#title").textContent === "Loading…") $("#title").textContent = "Couldn't load this page"; $("#status").textContent = "Couldn't load. Check your connection."; }
   }
   load(); setInterval(load, 20000);

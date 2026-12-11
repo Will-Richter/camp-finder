@@ -3,6 +3,7 @@
  * CFTow.mount(el)  draws the page into el (once) and keeps the result live as numbers are typed
  * CFTow.summary()  short line for the Me tab: "Not set up", "All within limits", "1 over the limit"... */
 (() => {
+  const I = (n) => `<svg class="ic e" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const KEY = "cf-tow";
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* storage full */ } };
@@ -82,12 +83,12 @@
     if (!done.length) return `<p class="help">Fill in your limits and weights above and the check appears here. Start with what's on the plates.</p>`;
     const over = done.filter((c) => c.state === "bad").length, close = done.filter((c) => c.state === "warn").length;
     const head = over
-      ? `<li class="fuel-check bad"><span class="fck-ic">⚠️</span><div><b>${over === 1 ? "One limit is" : `${over} limits are`} over</b><p>Take weight out before you tow, and check it again at a weighbridge.</p></div></li>`
+      ? `<li class="fuel-check bad"><span class="fck-ic">${I("alert")}</span><div><b>${over === 1 ? "One limit is" : `${over} limits are`} over</b><p>Take weight out before you tow, and check it again at a weighbridge.</p></div></li>`
       : close
-        ? `<li class="fuel-check warn"><span class="fck-ic">⚖️</span><div><b>Within limits, but close</b><p>Leave some room for water, firewood and shopping picked up on the way.</p></div></li>`
-        : `<li class="fuel-check ok"><span class="fck-ic">✅</span><div><b>All within limits</b><p>${done.length} of ${r.checks.length} checks done${skip.length ? ". Add the missing numbers to finish the rest" : ""}.</p></div></li>`;
+        ? `<li class="fuel-check warn"><span class="fck-ic">${I("scale")}</span><div><b>Within limits, but close</b><p>Leave some room for water, firewood and shopping picked up on the way.</p></div></li>`
+        : `<li class="fuel-check ok"><span class="fck-ic">${I("check")}</span><div><b>All within limits</b><p>${done.length} of ${r.checks.length} checks done${skip.length ? ". Add the missing numbers to finish the rest" : ""}.</p></div></li>`;
     const lines = done.map((c) => {
-      const ic = c.state === "bad" ? "❌" : c.state === "warn" ? "⚠️" : "✅";
+      const ic = I(c.state === "bad" ? "cross" : c.state === "warn" ? "alert" : "check");
       const tail = c.spare < 0 ? `<b class="tow-over">${kg(-c.spare)} over</b>` : `${kg(c.spare)} to spare`;
       return `<li class="tow-line ${c.state}"><span aria-hidden="true">${ic}</span><div><b>${c.title}</b><small>${c.what} ${kg(c.actual)}, limit ${kg(c.limit)}. ${tail}</small></div></li>`;
     }).join("");
@@ -104,11 +105,11 @@
     const d = load();
     el.innerHTML = `
       <p class="help" style="margin-top:4px">Check your car and van are within their legal weight limits before you head off. Everything stays on this phone.</p>
-      <div class="set-card"><h2 class="set-h"><span class="sf-ic">🚙</span>Your car's limits</h2>${rows(d, CAR)}
+      <div class="set-card"><h2 class="set-h"><span class="sf-ic">${I("car")}</span>Your car's limits</h2>${rows(d, CAR)}
         <p class="help">GVM and GCM are on the car's compliance or tyre placard, or in the owner's manual. Towing capacity and towball limit are in the owner's manual.</p></div>
-      <div class="set-card"><h2 class="set-h"><span class="sf-ic">🚐</span>Your caravan's limits</h2>${rows(d, VAN)}
+      <div class="set-card"><h2 class="set-h"><span class="sf-ic">${I("caravan")}</span>Your caravan's limits</h2>${rows(d, VAN)}
         <p class="help">ATM, GTM and Tare are on the van's compliance plate, usually on the A-frame or beside the door.</p></div>
-      <div class="set-card"><h2 class="set-h"><span class="sf-ic">⚖️</span>What they weigh loaded</h2>
+      <div class="set-card"><h2 class="set-h"><span class="sf-ic">${I("scale")}</span>What they weigh loaded</h2>
         <p class="help">Best from a weighbridge, loaded as you travel. If you haven't weighed them, fill in the boxes underneath and we'll estimate.</p>
         <div class="set-row two">${field(d, ["carWeighed", "Car, weighed (kg)", "Loaded, van unhitched"])}${field(d, ["vanWeighed", "Caravan, weighed (kg)", "Whole van, loaded"])}</div>
         <div class="set-row">${field(d, ["ball", "Ball weight, measured (kg)", "From a towball scale. Leave blank to use 10%"])}</div>

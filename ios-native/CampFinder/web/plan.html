@@ -52,6 +52,7 @@
   const URL_ = "https://cesprkqwzmcioeydxsms.supabase.co", KEY = "sb_publishable_VIMVz7yyvc5-GR_v1aQmwg_oBtMIju0";
   const id = location.hash.slice(1);
   const $ = (s) => document.querySelector(s);
+  const num = (v) => (typeof v === "number" && isFinite(v) ? v : 0);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const map = L.map("map", { zoomControl: false, attributionControl: true }).setView([-25.5, 134], 4);
   const stadia = /(^|\.)gonelappin\.au$/.test(location.hostname);
@@ -73,7 +74,7 @@
     document.title = `${title} · Camp Finder`;
     $("#title").textContent = title;
     const leave = p.leave ? new Date(p.leave + "T00:00").toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" }) : "";
-    $("#meta").innerHTML = [`${p.days} days`, `${(p.km || 0).toLocaleString("en-AU")} km`, p.via ? `Home via ${p.via}` : "", p.hours ? `${p.hours} h driving` : "", RIG[p.rig] || "", leave ? `Leaving ${leave}` : "", p.cost ? `About $${p.cost.toLocaleString("en-AU")}` : ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
+    $("#meta").innerHTML = [`${num(p.days)} days`, `${num(p.km).toLocaleString("en-AU")} km`, p.via ? `Home via ${p.via}` : "", p.hours ? `${p.hours} h driving` : "", RIG[p.rig] || "", leave ? `Leaving ${leave}` : "", p.cost ? `About $${p.cost.toLocaleString("en-AU")}` : ""].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join("");
     if (p.line?.length > 1) {
       const pl = L.polyline(p.line, { color: "#fff", weight: 8, opacity: .9 }).addTo(map);
       L.polyline(p.line, { color: "#0E5A3E", weight: 4.5 }).addTo(map);
@@ -83,12 +84,12 @@
     L.marker([p.to.lat, p.to.lon], { icon: pin("e", "★") }).addTo(map);
     (p.nights || []).forEach((n, i) => L.marker([n.lat, n.lon], { icon: pin("", i + 1), title: n.name }).addTo(map));
     const days = (p.nights || []).map((n, i) => `<li class="day"><div class="num">${i + 1}</div><div>
-        <small>Day ${n.day}${n.km ? ` · ${n.km} km` : ""}</small>
+        <small>Day ${num(n.day)}${num(n.km) ? ` · ${num(n.km)} km` : ""}</small>
         <b>${esc(n.name)}</b>
-        <div>${n.cost === "free" ? `<span class="tag free">Free</span>` : n.fee ? `<span class="tag">~$${n.fee}</span>` : ""}${n.stay > 1 ? `<span class="tag">${n.stay} nights</span>` : ""}${(n.a || []).filter((k) => AM[k]).map((k) => `<span class="tag">${AM[k]}</span>`).join("")}</div>
-        <a href="https://maps.apple.com/?daddr=${n.lat},${n.lon}&q=${encodeURIComponent(n.name)}" target="_blank" rel="noopener">Open in Maps</a>
+        <div>${n.cost === "free" ? `<span class="tag free">Free</span>` : num(n.fee) ? `<span class="tag">~$${num(n.fee)}</span>` : ""}${num(n.stay) > 1 ? `<span class="tag">${num(n.stay)} nights</span>` : ""}${(n.a || []).filter((k) => AM[k]).map((k) => `<span class="tag">${AM[k]}</span>`).join("")}</div>
+        <a href="https://maps.apple.com/?daddr=${num(n.lat)},${num(n.lon)}&q=${encodeURIComponent(n.name)}" target="_blank" rel="noopener">Open in Maps</a>
       </div></li>`).join("");
-    $("#body").innerHTML = `<ol><li class="day"><div class="num end" style="background:#fff;color:#0E5A3E;border:2px solid #0E5A3E">▶</div><div><small>Start</small><b>${esc(p.from.name)}</b></div></li>${days}<li class="day"><div class="num end">★</div><div><small>Day ${p.days}</small><b>${esc(p.ret ? p.from.name + " (home)" : p.to.name)}</b></div></li></ol>
+    $("#body").innerHTML = `<ol><li class="day"><div class="num end" style="background:#fff;color:#0E5A3E;border:2px solid #0E5A3E">▶</div><div><small>Start</small><b>${esc(p.from.name)}</b></div></li>${days}<li class="day"><div class="num end">★</div><div><small>Day ${num(p.days)}</small><b>${esc(p.ret ? p.from.name + " (home)" : p.to.name)}</b></div></li></ol>
       ${p.see?.length ? `<h2>Worth stopping for</h2><div class="see">${p.see.map((x) => `<span>${esc(x.emoji || "📍")} ${esc(x.name)}</span>`).join("")}</div>` : ""}
       <div class="cta"><b>Planned with Camp Finder</b><p>Free camps for every night of your trip, fuel checks for your rig and the sights worth the detour. Free for iPhone.</p><a class="btn" href="./#get">Get Camp Finder</a></div>
       <p class="fine">Camp details are a guide only. Camps close and rules change, so check the signs and local rules when you arrive. Map data © OpenStreetMap contributors.</p>`;

@@ -47,6 +47,10 @@
     u.searchParams.forEach((v, k) => { if (!p.has(k)) p.set(k, v); });
     const say = (ok, text) => window.dispatchEvent(new CustomEvent("cf-auth-link", { detail: { ok, text } }));
     if (p.get("error_description") || p.get("error")) { say(false, (p.get("error_description") || p.get("error")).replace(/\+/g, " ")); return false; }
+    // Only finish a sign-in this phone asked for, in the last hour, and only for the same email.
+    // A link someone else sends (with their own account's tokens) would otherwise sign this phone into their account.
+    const pend = (() => { try { return JSON.parse(localStorage.getItem("cf-signin-pending") || "null"); } catch { return null; } })();
+    if (!pend || !pend.email || Date.now() - (pend.at || 0) > 3600e3) { say(false, "This sign-in link has expired. Ask for a new code in Camp Finder."); return false; }
     try {
       if (p.get("access_token") && p.get("refresh_token")) {
         const { error } = await sb.auth.setSession({ access_token: p.get("access_token"), refresh_token: p.get("refresh_token") }); fail(error);
@@ -55,6 +59,12 @@
       } else if (p.get("token_hash")) {
         const { error } = await sb.auth.verifyOtp({ token_hash: p.get("token_hash"), type: p.get("type") || "email" }); fail(error);
       } else return false;
+      const { data: got } = await sb.auth.getSession();
+      if ((got?.session?.user?.email || "").toLowerCase() !== pend.email) {
+        await sb.auth.signOut().catch(() => {});
+        say(false, "That link was for a different email. Ask for a new code in Camp Finder."); return false;
+      }
+      localStorage.removeItem("cf-signin-pending");
       say(true, "Signed in"); return true;
     } catch (e) { say(false, e.message); return false; }
   }
@@ -76,6 +86,7 @@
       // In the iPhone app the email link opens Camp Finder directly (campfinder://auth); on the web it comes back to this page
       const native = !!window.webkit?.messageHandlers?.nativeFetch;
       const emailRedirectTo = native ? "campfinder://auth" : location.href.split("#")[0];
+      try { localStorage.setItem("cf-signin-pending", JSON.stringify({ email: String(email).trim().toLowerCase(), at: Date.now() })); } catch { /* storage full */ }
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo } });
       fail(error);
     },
@@ -83,6 +94,7 @@
       must();
       const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
       fail(error);
+      try { localStorage.removeItem("cf-signin-pending"); } catch { /* fine */ }
     },
     // password sign-in (only for accounts set up with a password, e.g. Apple's App Review demo account)
     async signInPassword(email, password) {

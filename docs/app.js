@@ -132,7 +132,7 @@
     pro.on = on; store.set("cf-pro", on);
     pro.forever = on && !!st?.plan?.lifetime; store.set("cf-pro-forever", pro.forever);
     try { paintPro(); } catch { /* still starting up */ }
-    if (on && !was) toast("Camp Finder Pro is on. Enjoy the big lap! 🎉", 3500);
+    if (on && !was) toast("Camp Finder Pro is on. Enjoy the big lap!", 3500);
     if (on && !was) { try { firstPhotoCache.clear(); gCache.clear(); document.querySelectorAll("[data-ph]").forEach((el) => delete el.dataset.ph); cardPhotos(); } catch { /* still starting up */ } }
   }
   window.__cfProChanged = (st) => setPro(st);
@@ -164,7 +164,7 @@
   }
   async function showPaywall(why, then) {
     let plan = "year";
-    const FEATS = [["📸", "Google photos and reviews", "Photos and reviews of camps, caravan parks, servos and must-sees, wherever Google has them"], ["🛞", "4WD tracks", "Beach runs, sand and hard 4WD tracks from OpenStreetMap on the map, and trips that follow them"], ["📶", "All of Australia offline", "Download every state for when there's no signal"], ["🌅", "Camp tonight filters", "Beach, river, lake, dam or gorge, with toilets, showers or dogs OK"], ["🧭", "Unlimited saved trips", "Keep every trip you plan"], ["👨‍👩‍👧", "Family sharing", "Let family follow your trip live"], ["🎬", "Trip videos", "A short film of every trip to share"]];
+    const FEATS = [["photo", "Google photos and reviews", "Photos and reviews of camps, caravan parks, servos and must-sees, wherever Google has them"], ["route", "4WD tracks", "Beach runs, sand and hard 4WD tracks from OpenStreetMap on the map, and trips that follow them"], ["offline", "All of Australia offline", "Download every state for when there's no signal"], ["moon", "Camp tonight filters", "Beach, river, lake, dam or gorge, with toilets, showers or dogs OK"], ["bookmark", "Unlimited saved trips", "Keep every trip you plan"], ["user", "Family sharing", "Let family follow your trip live"], ["film", "Trip videos", "A short film of every trip to share"]];
     const P = (u) => pro.products?.find((p) => p.unit === u) || PRO_FALLBACK[u];
     const draw = () => {
       const m = P("month"), y = P("year"), o = P("once"), sel = P(plan), once = plan === "once";
@@ -172,9 +172,9 @@
       const trial = !once && sel.trialDays && sel.trialEligible !== false ? sel.trialDays : 0;
       const perMonth = y.value ? `about ${(y.price.match(/^[^\d]*/)?.[0] || "$")}${(y.value / 12).toFixed(2)} a month` : "";
       showDetail(`<div class="d-pad pw">
-        <div class="pw-hero"><span class="pw-logo" aria-hidden="true">⛺</span><h2 class="d-title">Camp Finder Pro</h2>
+        <div class="pw-hero"><span class="pw-logo" aria-hidden="true">${icon("tent", "ic e")}</span><h2 class="d-title">Camp Finder Pro</h2>
           <p class="d-kind">${why && PRO_WHY[why] ? `${esc(PRO_WHY[why])} is part of Pro. ` : ""}Everything for the big lap.</p></div>
-        <ul class="pw-list">${FEATS.map(([e, t, d]) => `<li><span aria-hidden="true">${e}</span><div><b>${t}</b><small>${d}</small></div></li>`).join("")}</ul>
+        <ul class="pw-list">${FEATS.map(([e, t, d]) => `<li><span aria-hidden="true">${icon(e, "ic e")}</span><div><b>${t}</b><small>${d}</small></div></li>`).join("")}</ul>
         <div class="pw-plans" role="radiogroup" aria-label="Choose a plan">
           <button type="button" role="radio" class="pw-plan${plan === "year" ? " is-on" : ""}" data-plan="year" aria-checked="${plan === "year"}">${save > 0 ? `<i class="pw-badge">Save ${save}%</i>` : ""}<b>Yearly</b><span>${esc(y.price)} a year</span><small>${perMonth}</small></button>
           <button type="button" role="radio" class="pw-plan${plan === "month" ? " is-on" : ""}" data-plan="month" aria-checked="${plan === "month"}"><b>Monthly</b><span>${esc(m.price)} a month</span><small>Cancel any time</small></button>
@@ -380,10 +380,10 @@
 
   // ---- More filters (explore): big rigs, 2WD / 4WD access, longer stays
   const MORE_FILTERS = [
-    { id: "bigrig", label: "Big rig OK", icon: "🚌" },
-    { id: "twowd", label: "2WD access", icon: "🚗" },
-    { id: "fourwd", label: "4WD camps", icon: "⛰️" },
-    { id: "longstay", label: "Stay 3+ nights", icon: "📅" },
+    { id: "bigrig", label: "Big rig OK", icon: "motorhome" },
+    { id: "twowd", label: "2WD access", icon: "car" },
+    { id: "fourwd", label: "4WD camps", icon: "compass" },
+    { id: "longstay", label: "Stay 3+ nights", icon: "moon" },
   ];
   const textOf = (c) => `${c.name || ""} ${c.desc || ""} ${c.tags?.note || ""} ${c.tags?.description || ""}`;
   function maxStayDays(c) {
@@ -1647,7 +1647,7 @@
   function renderStateMaps(focus) {
     const ul = $("#stateMaps"); if (!ul) return;
     const saved = [...mapsState.have.keys()].map((id) => stateMapById(id)?.short).filter(Boolean), stat = $("#smStatus");
-    if (stat) { stat.querySelector(".ok").textContent = saved.length ? "✅" : "⬜"; stat.querySelector("b").textContent = saved.length ? `Maps saved: ${saved.join(", ")}` : "No state maps saved yet"; }
+    if (stat) { stat.querySelector(".ok").innerHTML = icon(saved.length ? "check" : "download", "ic e"); stat.querySelector("b").textContent = saved.length ? `Maps saved: ${saved.join(", ")}` : "No state maps saved yet"; }
     const files = mapsState.index?.files || {};
     ul.innerHTML = STATE_MAPS.map((st) => {
       const have = mapsState.have.get(st.id), busy = mapsState.busy.get(st.id), size = files[st.id];
@@ -1659,7 +1659,7 @@
       const btn = busy ? `<button type="button" class="btn line" data-sm-cancel="${st.id}">Cancel</button>`
         : have ? `<button type="button" class="icon-btn" data-sm-del="${st.id}" aria-label="Delete the ${esc(st.name)} map">${icon("close")}</button>`
         : `<button type="button" class="btn${focus === st.id ? " gold" : ""}" data-sm-get="${st.id}"${size ? "" : " disabled"}>${icon("download")}Download</button>`;
-      return `<li class="sm-row${have ? " have" : ""}${focus === st.id ? " focus" : ""}" data-sm-row="${st.id}"><span class="sm-ok">${have ? "✅" : busy ? "⏬" : "🗺️"}</span><div><b>${esc(st.name)}</b><small>${esc(sub)}</small>${busy ? `<i class="sm-bar"><i style="width:${pct}%"></i></i>` : ""}</div>${btn}</li>`;
+      return `<li class="sm-row${have ? " have" : ""}${focus === st.id ? " focus" : ""}" data-sm-row="${st.id}"><span class="sm-ok${have ? " yes" : ""}">${icon(have ? "check" : busy ? "download" : "map", "ic e")}</span><div><b>${esc(st.name)}</b><small>${esc(sub)}</small>${busy ? `<i class="sm-bar"><i style="width:${pct}%"></i></i>` : ""}</div>${btn}</li>`;
     }).join("");
   }
   async function stateMapAction(e) {
@@ -2062,7 +2062,7 @@
   $("#explorePills").innerHTML =
     `<div class="pills ex-stay">${[["camps", "Camps"], ["free", "Free only"], ["parks", "Caravan parks"]].map(([v, l]) => `<label class="pill stay"><input type="radio" name="exType" value="${v}" ${prefs.exType === v ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
     <details class="ex-more" id="exMore"><summary><span>More filters</span><span class="count" id="exMoreN" hidden></span><svg class="ic sm" aria-hidden="true"><use href="#i-chev"/></svg></summary>
-      <div class="pills">${AMENITIES.map((a) => `<label class="pill"><input type="checkbox" value="${a.id}" ${prefs.exWants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id])}${SHORT[a.id]}</span></label>`).join("")}${MORE_FILTERS.map((f) => `<label class="pill more"><input type="checkbox" data-more="${f.id}" ${(prefs.exMore || []).includes(f.id) ? "checked" : ""}><span><i aria-hidden="true">${f.icon}</i>${esc(f.label)}</span></label>`).join("")}</div>
+      <div class="pills">${AMENITIES.map((a) => `<label class="pill"><input type="checkbox" value="${a.id}" ${prefs.exWants.includes(a.id) ? "checked" : ""}><span>${icon(AMEN_ICON[a.id])}${SHORT[a.id]}</span></label>`).join("")}${MORE_FILTERS.map((f) => `<label class="pill more"><input type="checkbox" data-more="${f.id}" ${(prefs.exMore || []).includes(f.id) ? "checked" : ""}><span><i aria-hidden="true">${icon(f.icon, "ic e")}</i>${esc(f.label)}</span></label>`).join("")}</div>
     </details>`;
   const moreOf = () => $$("#explorePills input[data-more]:checked").map((i) => i.dataset.more);
   // how many of the extra filters are on, shown on "More filters" so nothing is hidden by surprise
@@ -2366,14 +2366,14 @@
     const list = poisAlong(p); if (!list.length) return "";
     const picked = list.filter((x) => seeIds.has(x.id));
     const top = [...list].sort((a, b) => (b.star || 0) - (a.star || 0) || (b.count || 0) - (a.count || 0)).slice(0, 3);
-    return `<li class="poi-teaser"><span class="pt-ic">📸</span><div><b>${picked.length ? `Seeing ${picked.length} thing${picked.length > 1 ? "s" : ""} on the way` : "Things to see on the way"}</b>
+    return `<li class="poi-teaser"><span class="pt-ic">${icon("star", "ic e")}</span><div><b>${picked.length ? `Seeing ${picked.length} thing${picked.length > 1 ? "s" : ""} on the way` : "Things to see on the way"}</b>
       <p>${picked.length ? picked.map((x) => esc(x.name)).slice(0, 3).join(", ") : `${top.map((x) => esc(x.name)).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}`}</p></div>
       <button type="button" class="btn" data-act="pois">${picked.length ? "Change" : "Pick"}</button></li>`;
   }
   function seeTodayLine(i) {
     if (!seeIds.size || !plan) return "";
     const today = poisAlong(plan).filter((x) => seeIds.has(x.id) && dayOfAlong(plan, x.along) === i);
-    return today.length ? `<p class="see-line">📸 See today: ${today.map((x) => `<button type="button" data-poi="${esc(x.id)}">${x.emoji} ${esc(x.name)}</button>`).join("")}</p>` : "";
+    return today.length ? `<p class="see-line">See today: ${today.map((x) => `<button type="button" data-poi="${esc(x.id)}">${x.emoji} ${esc(x.name)}</button>`).join("")}</p>` : "";
   }
   // the most-reviewed attractions on Google Maps along the route (only when online with the key)
   async function googlePois(p) {
@@ -2466,7 +2466,7 @@
         <p class="d-kind">${p?.line.turn ? (x._leg === "back" ? "Way back · " : "Way there · ") : ""}${p ? `Day ${day} · ` : ""}${detour}${x.rating ? ` · ★ ${x.rating.toFixed(1)} on Google (${x.count.toLocaleString("en-AU")})` : ""}</p>
         <p class="pd-blurb">${esc(x.blurb || "")}</p>
         ${p ? `<div class="stop-actions">
-          <button class="cta" type="button" id="pdToggle">${on ? "Remove from my trip" : "➕ Add to my trip"}</button>
+          <button class="cta" type="button" id="pdToggle">${on ? "Remove from my trip" : "Add to my trip"}</button>
         </div>` : ""}
         <div class="stop-actions">
           <a class="btn line" href="https://maps.apple.com/?daddr=${x.lat},${x.lon}&dirflg=d&q=${encodeURIComponent(x.name)}" target="_blank" rel="noopener">${icon("nav")}Navigate</a>
@@ -2558,7 +2558,7 @@
     const startPt = i === 0 ? plan.from : (plan.picks[i - 1].camp || pointAt(plan.line, plan.picks[i - 1].target));
     const leaveMin = CFGeo.localMinutes(sunset, at.lat, at.lon) - 45 - secs / 60; // minutes after midnight
     const tooLong = secs > 10 * 3600 || leaveMin < 6 * 60;
-    return `<p class="daylight${tooLong ? " long" : ""}">🌅 Sunset ${CFGeo.localTime(sunset, at.lat, at.lon)} at camp · ${hrs(secs)} with breaks · <b>${tooLong ? "Long day: consider an extra night" : `Leave by ${CFGeo.localTime(leaveBy, startPt.lat, startPt.lon)}`}</b></p>`;
+    return `<p class="daylight${tooLong ? " long" : ""}">${icon("sun", "ic e")} Sunset ${CFGeo.localTime(sunset, at.lat, at.lon)} at camp · ${hrs(secs)} with breaks · <b>${tooLong ? "Long day: consider an extra night" : `Leave by ${CFGeo.localTime(leaveBy, startPt.lat, startPt.lon)}`}</b></p>`;
   }
 
   // ---- Fuel check: is there any stretch longer than your range?
@@ -2582,14 +2582,14 @@
     const g = fuelGaps(p); if (!g.worst) return "";
     const tow = towing(p.opts.rig) && settings.tow ? " towing" : "";
     const where = `${esc(short(g.worst.from.name || "fuel"))} → ${esc(short(g.worst.to.name || "fuel"))}`;
-    if (!g.known) return `<li class="fuel-check warn"><span class="fck-ic">⛽</span><div><b>Fuel check</b><p>We don't know the fuel stations on this route. Fill up whenever you can and carry spare fuel.</p></div></li>`;
+    if (!g.known) return `<li class="fuel-check warn"><span class="fck-ic">${icon("fuel", "ic e")}</span><div><b>Fuel check</b><p>We don't know the fuel stations on this route. Fill up whenever you can and carry spare fuel.</p></div></li>`;
     if (g.worst.len > range) {
       const per100 = settings.use * (towing(p.opts.rig) ? 1 + settings.tow / 100 : 1);
       const spare = Math.ceil(((g.worst.len - range) / 1000 + 50) * per100 / 100);
-      return `<li class="fuel-check bad"><span class="fck-ic">⛽</span><div><b>Fuel warning: you can't make it on one tank</b><p>${km(g.worst.len)} with no fuel (${where}). Your range${tow} is about ${km(range)}. Carry at least <b>${spare} L</b> spare (${Math.ceil(spare / 20)} × 20 L jerry can${spare > 20 ? "s" : ""}) and fill up before this stretch.</p></div></li>`;
+      return `<li class="fuel-check bad"><span class="fck-ic">${icon("fuel", "ic e")}</span><div><b>Fuel warning: you can't make it on one tank</b><p>${km(g.worst.len)} with no fuel (${where}). Your range${tow} is about ${km(range)}. Carry at least <b>${spare} L</b> spare (${Math.ceil(spare / 20)} × 20 L jerry can${spare > 20 ? "s" : ""}) and fill up before this stretch.</p></div></li>`;
     }
-    if (g.worst.len > range * 0.75) return `<li class="fuel-check warn"><span class="fck-ic">⛽</span><div><b>Fuel check: tight</b><p>Longest stretch without fuel is ${km(g.worst.len)} (${where}). Your range${tow} is about ${km(range)}. Fill up at every chance before it.</p></div></li>`;
-    return `<li class="fuel-check ok"><span class="fck-ic">⛽</span><div><b>Fuel check: looks OK</b><p>Longest stretch without fuel is ${km(g.worst.len)} (${where}). Your range${tow} is about ${km(range)}. Based on the servos we know about, so fill up when you can.</p></div></li>`;
+    if (g.worst.len > range * 0.75) return `<li class="fuel-check warn"><span class="fck-ic">${icon("fuel", "ic e")}</span><div><b>Fuel check: tight</b><p>Longest stretch without fuel is ${km(g.worst.len)} (${where}). Your range${tow} is about ${km(range)}. Fill up at every chance before it.</p></div></li>`;
+    return `<li class="fuel-check ok"><span class="fck-ic">${icon("fuel", "ic e")}</span><div><b>Fuel check: looks OK</b><p>Longest stretch without fuel is ${km(g.worst.len)} (${where}). Your range${tow} is about ${km(range)}. Based on the servos we know about, so fill up when you can.</p></div></li>`;
   }
   // stations that are the last fuel before a long stretch (used for alerts on the road)
   function lastFuelList(p) {
@@ -2664,7 +2664,7 @@
     const stops = [];
     const fuel = [...(p.fuel || [])];
     const ferries = (p.route?.ferries || []).map((f) => ({ f, along: project(p.line, f.from).along })).sort((a, b) => a.along - b.along);
-    const bargeRow = ({ f }) => `<li class="stop barge"><div class="plate barge" aria-hidden="true">⛴️</div><div class="stop-body"><div class="stop-place">${f.back ? "Barge back" : "Catch the barge"}: ${esc(f.from.name.replace(/ barge$/i, ""))}</div>
+    const bargeRow = ({ f }) => `<li class="stop barge"><div class="plate barge" aria-hidden="true">${icon("boat", "ic e")}</div><div class="stop-body"><div class="stop-place">${f.back ? "Barge back" : "Catch the barge"}: ${esc(f.from.name.replace(/ barge$/i, ""))}</div>
       <p class="help">${esc(f.who)} to ${esc(f.to.name)} · ${f.mins >= 120 ? `about ${Math.round(f.mins / 60)} h` : `about ${f.mins} min`} · ${esc(f.book)}</p>
       <div class="stop-actions"><a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">${/no booking/i.test(f.book) ? "Times and fares" : "Book the barge"}</a><button class="btn line" type="button" data-act="barge" data-k="${p.route.ferries.indexOf(f)}">More</button></div></div></li>`;
     const fuelUpTo = (along) => { while (fuel.length && fuel[0].along <= along) stops.push(fuelStopHtml(fuel.shift())); while (ferries.length && ferries[0].along <= along) stops.push(bargeRow(ferries.shift())); };
@@ -2721,7 +2721,7 @@
     others.forEach((m) => m.addTo(tripLayer));
     for (const f of p.route?.ferries || []) {
       L.polyline([[f.from.lat, f.from.lon], [f.to.lat, f.to.lon]], { color: "#1D7FB8", weight: 5, opacity: .95, dashArray: "8 9" }).addTo(tripLayer);
-      const bm = L.marker([f.from.lat, f.from.lon], { icon: divIcon(`<div class="mk-barge" title="Catch the barge">⛴️</div>`, [34, 34]), title: `Barge: ${f.name}`, zIndexOffset: 1500 });
+      const bm = L.marker([f.from.lat, f.from.lon], { icon: divIcon(`<div class="mk-barge" title="Catch the barge">${icon("boat", "ic e")}</div>`, [34, 34]), title: `Barge: ${f.name}`, zIndexOffset: 1500 });
       bm.on("click", () => openBarge(f)); bm.addTo(tripLayer);
     }
     p.picks.forEach((pk, i) => { if (pk.camp) campMarker(pk.camp, { night: true, label: String(i + 1) }).addTo(tripLayer); });
@@ -3127,7 +3127,7 @@
         ${c.rule ? `<div class="notice"><b>Overnight stays</b><span>${esc(c.rule)}</span></div>` : ""}
         ${rulesNear(c.lat, c.lon).map((r) => `<div class="notice warn"><b>Local rule: ${esc(r.place)}</b><span>${esc(r.text)}</span><a href="${esc(r.src)}" target="_blank" rel="noopener">Source</a></div>`).join("")}
         <dl class="facts">
-          ${fact("Around it", (() => { try { return sceneryOf(c).filter((x) => x.id !== "bush").map((x) => `${x.em} ${esc(x.label)}`).join(" · "); } catch { return ""; } })())}
+          ${fact("Around it", (() => { try { return sceneryOf(c).filter((x) => x.id !== "bush").map((x) => esc(x.label)).join(" · "); } catch { return ""; } })())}
           ${fact("Price", esc(cost))}
           ${fact("Suits", esc(suits(c)))}
           ${fact("Max stay", esc(c.maxstay || (c.kind === "Roadside rest area" ? "Usually 20 to 24 hours (check the signs)" : "")))}
@@ -3177,14 +3177,14 @@
     const add = (list) => { for (const p of list) if (p && p.src && !shots.some((x) => x.src === p.src)) shots.push(p); };
     const render = (done) => {
       if (!$("#gallery") || $("#gallery").dataset.key !== key) return;
-      const tiles = shots.map((p, i) => `<figure class="ph">${p.href ? `<a href="${esc(p.href)}" target="_blank" rel="noopener">` : ""}<img ${i ? 'loading="lazy"' : ""} src="${esc(p.src)}" alt="Photo of ${esc(c.name)}">${p.href ? "</a>" : ""}${p.credit ? `<figcaption>${esc(p.credit)}</figcaption>` : ""}${p.mine ? `<button class="ph-del" type="button" data-del="${p.id}" aria-label="Remove my photo">×</button>` : p.uid ? `<button class="ph-flag" type="button" data-flag="${p.id}" aria-label="Report or hide this photo">⚑</button>` : ""}</figure>`).join("");
+      const tiles = shots.map((p, i) => `<figure class="ph">${p.href ? `<a href="${esc(p.href)}" target="_blank" rel="noopener">` : ""}<img ${i ? 'loading="lazy"' : ""} src="${esc(p.src)}" alt="Photo of ${esc(c.name)}">${p.href ? "</a>" : ""}${p.credit ? `<figcaption>${esc(p.credit)}</figcaption>` : ""}${p.mine ? `<button class="ph-del" type="button" data-del="${p.id}" aria-label="Remove my photo">×</button>` : p.uid ? `<button class="ph-flag" type="button" data-flag="${p.id}" aria-label="Report or hide this photo">${icon("flag", "ic e")}</button>` : ""}</figure>`).join("");
       const addTile = `<button type="button" class="ph-add" id="phAdd">${icon("photo")}<span>${shots.length ? "Add your photo" : "Be the first to add a photo"}</span></button>`;
-      const proTile = !isPro() && CFG.googleKey && !isOffline() ? `<button type="button" class="ph-add ph-pro" id="phPro"><span aria-hidden="true">📸</span><span>See Google photos and reviews with Pro</span></button>` : "";
+      const proTile = !isPro() && CFG.googleKey && !isOffline() ? `<button type="button" class="ph-add ph-pro" id="phPro"><span aria-hidden="true">${icon("photo", "ic e")}</span><span>See Google photos and reviews with Pro</span></button>` : "";
       g.innerHTML = tiles + (done ? proTile + addTile : `<div class="none"><span class="spinner"></span></div>`);
       if (done) { wirePhotoAdd(c); $("#phPro")?.addEventListener("click", () => showPaywall("photos", () => openDetail(c))); }
       g.querySelectorAll("[data-flag]").forEach((b) => b.addEventListener("click", async (e) => {
         e.preventDefault(); const p = shots.find((x) => String(x.id) === b.dataset.flag); if (!p) return;
-        const r = await askPopup({ ic: "⚑", title: "Report or hide this photo?", cancel: "Cancel", text: "Report it if it's offensive, shows people or number plates, or isn't this camp. Or hide every photo and review from this traveller on your phone.", yes: "Report photo", no: "Hide this traveller" });
+        const r = await askPopup({ ic: "flag", title: "Report or hide this photo?", cancel: "Cancel", text: "Report it if it's offensive, shows people or number plates, or isn't this camp. Or hide every photo and review from this traveller on your phone.", yes: "Report photo", no: "Hide this traveller" });
         if (r === "yes") {
           try { await window.CFCloud.reportPhoto(p.id); toast("Thanks. We'll check it. Photos with several reports are hidden."); }
           catch { location.href = `mailto:hello@gonelappin.au?subject=${encodeURIComponent("Report a photo")}&body=${encodeURIComponent(`Camp: ${c.name} (${c.id})\nPhoto: ${p.src}\nWhat's wrong: `)}`; }
@@ -3243,7 +3243,7 @@
         } catch { toast("Couldn't upload that photo. Try again with signal."); btn.disabled = false; btn.querySelector("span").textContent = "Add your photo"; }
       });
       if (store.get("cf-photo-ok", false)) return inp.click();
-      askPopup({ ic: "📷", title: "Share a photo with other travellers?", yes: "Choose a photo", no: "Cancel", onYes: () => inp.click(),
+      askPopup({ ic: "photo", title: "Share a photo with other travellers?", yes: "Choose a photo", no: "Cancel", onYes: () => inp.click(),
         html: `Your photo will be public in Camp Finder. Only add photos you took yourself, and please leave out people's faces and number plates. <a href="https://gonelappin.au/terms.html" data-legal="terms">Terms</a>` });
     });
   }
@@ -3447,10 +3447,10 @@
         <p class="help">Reviews are public. They show your setup (like "Caravan traveller"), never your name. Keep it honest and about your own visit.</p>
         <div class="rate-btns"><button class="cta" type="button" id="rateSave">${mine ? "Update review" : "Post rating"}</button>${mine ? `<button class="btn line" type="button" id="rateDel">Remove</button>` : ""}</div>
       </div>
-      ${revs.length ? `<ul class="reviews">${revs.slice(0, 12).map((r, i) => `<li><div class="rv-head"><span class="stars-sm" role="img" aria-label="${r.stars} out of 5 stars">${starsHtml(r.stars)}</span><span class="help">${esc(RIG_WORD[r.rig] ? RIG_WORD[r.rig] + " traveller" : "Traveller")}${r.mine ? " (you)" : ""} · ${new Date(r.updated_at).toLocaleDateString("en-AU", { month: "short", year: "numeric" })}</span>${r.mine ? "" : `<button class="rv-flag" type="button" data-rv="${i}" aria-label="Report or hide this review">⚑</button>`}</div><p>${esc(r.review)}</p></li>`).join("")}</ul>` : ""}`;
+      ${revs.length ? `<ul class="reviews">${revs.slice(0, 12).map((r, i) => `<li><div class="rv-head"><span class="stars-sm" role="img" aria-label="${r.stars} out of 5 stars">${starsHtml(r.stars)}</span><span class="help">${esc(RIG_WORD[r.rig] ? RIG_WORD[r.rig] + " traveller" : "Traveller")}${r.mine ? " (you)" : ""} · ${new Date(r.updated_at).toLocaleDateString("en-AU", { month: "short", year: "numeric" })}</span>${r.mine ? "" : `<button class="rv-flag" type="button" data-rv="${i}" aria-label="Report or hide this review">${icon("flag", "ic e")}</button>`}</div><p>${esc(r.review)}</p></li>`).join("")}</ul>` : ""}`;
     box.querySelectorAll("[data-rv]").forEach((b) => b.addEventListener("click", async () => {
       const r = revs[+b.dataset.rv]; if (!r) return;
-      const a = await askPopup({ ic: "⚑", title: "Report or hide this review?", cancel: "Cancel", text: "Report it if it's offensive, untrue or not about this camp. Or hide every review and photo from this traveller on your phone.", yes: "Report review", no: "Hide this traveller" });
+      const a = await askPopup({ ic: "flag", title: "Report or hide this review?", cancel: "Cancel", text: "Report it if it's offensive, untrue or not about this camp. Or hide every review and photo from this traveller on your phone.", yes: "Report review", no: "Hide this traveller" });
       if (a === "yes") location.href = `mailto:hello@gonelappin.au?subject=${encodeURIComponent("Report a review")}&body=${encodeURIComponent(`Camp: ${c.name} (${c.id})\nReview: "${r.review}"\nWhat's wrong: `)}`;
       else if (a === "no") { hideTraveller(r.user_id); wireRating(c); }
     }));
@@ -3693,7 +3693,7 @@
     if (scMarkers.size > 8000) for (const k of scMarkers.keys()) { if (![...shown.values()].some((w) => w.has(k))) scMarkers.delete(k); if (scMarkers.size < 5000) break; }
   }
   const tripOnScreen = () => !!plan && view === "plan" && !$("#results").hidden;
-  const utilIcon = (em) => L.divIcon({ className: "", html: `<div class="mk-util">${em}</div>`, iconSize: [21, 21], iconAnchor: [10, 10] });
+  const utilIcon = (em) => L.divIcon({ className: "", html: `<div class="mk-util ${em}">${icon(em, "ic e")}</div>`, iconSize: [21, 21], iconAnchor: [10, 10] });
   // ---- a fuel station: photos, every fuel and its price, AdBlue, opening hours
   const GFUEL_NAME = { DIESEL: "Diesel", PREMIUM_DIESEL: "Premium diesel", TRUCK_DIESEL: "Truck diesel", BIO_DIESEL: "Bio diesel", REGULAR_UNLEADED: "Unleaded 91", SP91: "Unleaded 91", SP91_E10: "E10", SP95: "Premium 95", MIDGRADE: "Premium 95", SP98: "Premium 98", PREMIUM: "Premium 98", LPG: "LPG", E85: "E85", E80: "E80", METHANE: "Methane" };
   const FUEL_ORDER = ["Diesel", "Premium diesel", "Truck diesel", "Unleaded 91", "E10", "Premium 95", "Premium 98", "LPG", "E85", "Bio diesel"];
@@ -3709,7 +3709,7 @@
   }
   function adblueBlock(x, g, reports) {
     const v = adblueVerdict(reports);
-    const head = v ? `<p class="fs-ad ${v.say === "none" ? "unknown" : "yes"}">🟦 <b>${AD_SAY[v.say]}</b><span>From ${v.count} traveller report${v.count === 1 ? "" : "s"}, latest ${esc(agoTime(v.latest))}.</span></p>` : adblueLine(x, g);
+    const head = v ? `<p class="fs-ad ${v.say === "none" ? "unknown" : "yes"}"><b>${AD_SAY[v.say]}</b><span>From ${v.count} traveller report${v.count === 1 ? "" : "s"}, latest ${esc(agoTime(v.latest))}.</span></p>` : adblueLine(x, g);
     const ask = window.CFCloud?.enabled && !isOffline() ? `<div class="fs-ask"><span>Been here? Help other vans:</span><div>${Object.entries({ pump: "At the pump", drums: "Drums only", none: "None" }).map(([k, t]) => `<button type="button" class="chip" data-adblue="${k}">${t}</button>`).join("")}</div></div>` : "";
     return `<div id="fsAd">${head}${ask}</div>`;
   }
@@ -3725,9 +3725,9 @@
   }
   function adblueLine(x, g) {
     const f = x.f || "", nm = `${x.name || ""} ${g?.name || ""}`;
-    if (/A/.test(f) || /adblue/i.test(nm)) return `<p class="fs-ad yes">🟦 <b>AdBlue sold here</b><span>Recorded on OpenStreetMap. Check it's in stock at the pump.</span></p>`;
-    if (/T/.test(f) || /truck ?stop|roadhouse|travel ?cent(re|er)|ampol foodary|bp truckstop/i.test(nm)) return `<p class="fs-ad maybe">🟦 <b>AdBlue likely</b><span>Truck stops and roadhouses usually sell AdBlue at the diesel pumps or in 10 L drums.</span></p>`;
-    return `<p class="fs-ad unknown">🟦 <b>AdBlue not recorded</b><span>Most major servos sell 10 L drums inside. Truck stops have it at the pump.</span></p>`;
+    if (/A/.test(f) || /adblue/i.test(nm)) return `<p class="fs-ad yes"><b>AdBlue sold here</b><span>Recorded on OpenStreetMap. Check it's in stock at the pump.</span></p>`;
+    if (/T/.test(f) || /truck ?stop|roadhouse|travel ?cent(re|er)|ampol foodary|bp truckstop/i.test(nm)) return `<p class="fs-ad maybe"><b>AdBlue likely</b><span>Truck stops and roadhouses usually sell AdBlue at the diesel pumps or in 10 L drums.</span></p>`;
+    return `<p class="fs-ad unknown"><b>AdBlue not recorded</b><span>Most major servos sell 10 L drums inside. Truck stops have it at the pump.</span></p>`;
   }
   async function fuelStationInfo(x) {
     const box = $("#fsLive"); if (!box) return;
@@ -3772,15 +3772,15 @@
       ${adblueBlock(x, { name: g?.displayName?.text }, adReports)}
       ${hours?.length ? `<details class="fs-hours"><summary>Opening hours</summary><ul>${hours.map((h) => `<li>${esc(h)}</li>`).join("")}</ul></details>` : ""}
       ${g?.rating ? `<p class="fs-rate">★ ${g.rating.toFixed(1)} <small>Google (${(g.userRatingCount || 0).toLocaleString("en-AU")})</small>${g.googleMapsUri ? ` · <a href="${esc(g.googleMapsUri)}" target="_blank" rel="noopener">Google Maps</a>` : ""}</p>` : ""}
-      ${!isPro() && CFG.googleKey && !isOffline() ? `<p class="fs-pro">📸 Photos, opening hours and Google ratings for servos (where Google has them) come with Pro. <button type="button" class="linkish" id="fsPro">See Pro</button></p>` : ""}`;
+      ${!isPro() && CFG.googleKey && !isOffline() ? `<p class="fs-pro">Photos, opening hours and Google ratings for servos (where Google has them) come with Pro. <button type="button" class="linkish" id="fsPro">See Pro</button></p>` : ""}`;
     $("#fsPro")?.addEventListener("click", () => showPaywall("photos", () => openUtil(x, "fuel")));
     wireAdblue(x, { name: g?.displayName?.text });
-    if (g?.displayName?.text && (!x.name || x.name === "Fuel station")) { const t = $("#detailBody .d-title"); if (t) t.textContent = `⛽ ${g.displayName.text}`; }
+    if (g?.displayName?.text && (!x.name || x.name === "Fuel station")) { const t = $("#detailBody .d-title"); if (t) t.textContent = g.displayName.text; }
   }
   function openUtil(x, kind) {
     const name = x.name || { fuel: "Fuel station", dump: "Dump point", water: x.tank ? "Water fill point" : "Drinking water tap" }[kind];
     const where = campDB.townNear?.(x.lat, x.lon);
-    showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">${{ fuel: "⛽", dump: "🚽", water: "💧" }[kind]} ${esc(name)}</h2>
+    showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">${esc(name)}</h2>
       <p class="d-kind">${where ? `${where.d < 2000 ? "In" : `${km(where.d)} from`} ${esc(where.name)}` : ""}${me ? `${where ? " · " : ""}${km(hav([me.lat, me.lon], [x.lat, x.lon]))} from you` : ""}</p>
       ${kind === "fuel" ? `<div id="fsLive" class="fs-live"><p class="msg"><span class="spinner"></span>${isPro() ? "Loading photos and prices" : "Loading prices"}</p></div>` : ""}
       <div class="stop-actions" style="margin-top:12px"><a class="cta" href="${navUrl({ lat: x.lat, lon: x.lon, name }, "apple")}" target="_blank" rel="noopener">${icon("nav")}Directions</a></div>
@@ -3824,14 +3824,14 @@
       // fuel prices on the map (government price feeds), once you're zoomed in on a town
       const priced = layers.fuel && z >= 12 ? mapFuelPrices(bb, utilsShown) : null;
       syncLayer(utilLayer, scShown, utilsShown.slice(0, 600), (x) => `u|${x.k}|${x.id}|${x._p ? x._p.toFixed(3) + (x._cheap ? "c" : "") : ""}`, (x) => {
-        const m = L.marker([x.lat, x.lon], { icon: x._p ? priceIcon(x._p, x._cheap) : utilIcon({ fuel: "⛽", dump: "🚽", water: "💧" }[x.k]), title: x.name || x.k, keyboard: true, zIndexOffset: x._p ? 300 : 200 });
+        const m = L.marker([x.lat, x.lon], { icon: x._p ? priceIcon(x._p, x._cheap) : utilIcon(x.k), title: x.name || x.k, keyboard: true, zIndexOffset: x._p ? 300 : 200 });
         m.on("click", () => openUtil(x, x.k)); return m;
       });
     }, 120);
   }
   // ---- fuel prices for the stations on screen, from the government feeds (cached for 15 minutes per area)
   const fuelAreaCache = new Map();
-  const priceIcon = (v, cheap) => L.divIcon({ className: "", html: `<div class="mk-price${cheap ? " cheap" : ""}">⛽<b>${(v * 100).toFixed(1)}</b></div>`, iconSize: [64, 22], iconAnchor: [32, 11] });
+  const priceIcon = (v, cheap) => L.divIcon({ className: "", html: `<div class="mk-price${cheap ? " cheap" : ""}">${icon("fuel", "ic e")}<b>${(v * 100).toFixed(1)}</b></div>`, iconSize: [64, 22], iconAnchor: [32, 11] });
   function mapFuelPrices(bb, utils) {
     if (isOffline() || !window.CFCloud?.fuelPricesIn) return null;
     const lat = (bb[0] + bb[2]) / 2, lon = (bb[1] + bb[3]) / 2;
@@ -4165,7 +4165,7 @@
   // ---------------------------------------------------------------- CHECK-INS ("is it still free?")
   const CI_TEXT = { free: "Still free", price_changed: "Price changed", closed: "Closed", full: "Full", great: "Great spot" };
   // "How busy is it right now?" reports, kept low-key
-  const CROWD = [["quiet", "😌 Quiet"], ["some", "🙂 A few"], ["busy", "😬 Busy"], ["full", "⛔ Full"]];
+  const CROWD = [["quiet", "Quiet"], ["some", "A few"], ["busy", "Busy"], ["full", "Full"]];
   const CROWD_TEXT = { quiet: "Quiet", some: "A few people", busy: "Busy", full: "Full" };
   const crowdOf = (r) => (r?.note || "").startsWith("crowd:") ? r.note.slice(6) : null;
   const crowdLine = (r) => { const k = crowdOf(r); if (!k || Date.now() - Date.parse(r.created_at) > 36 * 3600e3) return ""; return `${CROWD_TEXT[k] || k} right now · ${agoTime(r.created_at)}`; };
@@ -4324,10 +4324,10 @@
   // How to get onto an island: the barge or ferry (with booking links), permits and what vehicles can go
   function islandCard(isl, trip = false) {
     const using = trip && plan?.route?.ferries ? plan.route.ferries.map((f) => f.name) : [];
-    const cr = (isl.crossings || []).map((x, k) => `<li class="${using.includes(x.name) ? "is-using" : ""}"><div><b>${using.includes(x.name) ? "⛴️ " : ""}${esc(x.name)}</b><small>${esc(x.who)} · ${x.mins >= 120 ? `about ${Math.round(x.mins / 60)} hours` : `about ${x.mins} min`} · ${esc(x.book)}</small></div>${trip && isl.crossings.length > 1 && !using.includes(x.name) ? `<button class="btn line" type="button" data-use-barge="${esc(isl.id)}:${k}">Use</button>` : ""}<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${/no booking/i.test(x.book) ? "Times" : "Book"}</a></li>`).join("");
+    const cr = (isl.crossings || []).map((x, k) => `<li class="${using.includes(x.name) ? "is-using" : ""}"><div><b>${using.includes(x.name) ? `${icon("boat", "ic e")} ` : ""}${esc(x.name)}</b><small>${esc(x.who)} · ${x.mins >= 120 ? `about ${Math.round(x.mins / 60)} hours` : `about ${x.mins} min`} · ${esc(x.book)}</small></div>${trip && isl.crossings.length > 1 && !using.includes(x.name) ? `<button class="btn line" type="button" data-use-barge="${esc(isl.id)}:${k}">Use</button>` : ""}<a class="btn" href="${esc(x.url)}" target="_blank" rel="noopener">${/no booking/i.test(x.book) ? "Times" : "Book"}</a></li>`).join("");
     return `<div class="island-card${trip ? " trip" : ""}">
-      <div class="ic-head"><span aria-hidden="true">⛴️</span><b>${trip ? `This trip goes to ${esc(isl.name)}` : `On ${esc(isl.name)}`}</b>${isl.fourWD ? `<span class="ic-4wd">4WD only</span>` : isl.noCars ? `<span class="ic-4wd">No vehicles</span>` : ""}</div>
-      ${cr ? `<p class="ic-sub">${isl.crossings.length > 1 ? (trip ? "Barges: you're booked through the one marked ⛴️ on the map. Tap Use to switch" : "Getting there: pick a barge") : "Getting there"}</p><ul class="ic-list">${cr}</ul>` : ""}
+      <div class="ic-head"><span aria-hidden="true">${icon("boat", "ic e")}</span><b>${trip ? `This trip goes to ${esc(isl.name)}` : `On ${esc(isl.name)}`}</b>${isl.fourWD ? `<span class="ic-4wd">4WD only</span>` : isl.noCars ? `<span class="ic-4wd">No vehicles</span>` : ""}</div>
+      ${cr ? `<p class="ic-sub">${isl.crossings.length > 1 ? (trip ? "Barges: you're booked through the one with the boat mark. Tap Use to switch" : "Getting there: pick a barge") : "Getting there"}</p><ul class="ic-list">${cr}</ul>` : ""}
       ${isl.note ? `<p class="ic-note">${esc(isl.note)}</p>` : ""}
       ${(() => { const see = POIS.filter((x) => islandAt(x.lat, x.lon)?.id === isl.id).sort((a, b) => b.star - a.star); return see.length ? `<p class="ic-sub">Must-sees on ${esc(isl.name.replace(/ \(.*\)$/, ""))}</p><div class="ic-see">${see.map((x) => `<button type="button" class="chip" data-poi="${esc(x.id)}">${x.emoji} ${esc(x.name)}</button>`).join("")}</div>` : ""; })()}
       ${isl.permits?.length ? `<div class="ic-permits">${isl.permits.map((pm) => `<a href="${esc(pm.url)}" target="_blank" rel="noopener">${esc(pm.label)}</a>`).join("")}</div>` : ""}
@@ -4338,7 +4338,7 @@
     const isl = ISLANDS.find((k) => (k.crossings || []).some((c) => c.name === f.name || (c.from.name === f.to.name && c.to.name === f.from.name)));
     const all = isl?.crossings || [];
     showDetail(`<div class="d-pad" style="padding-top:22px">
-      <p class="d-kind">⛴️ ${f.back ? "Barge back to the mainland" : "Catch the barge here"}</p>
+      <p class="d-kind">${f.back ? "Barge back to the mainland" : "Catch the barge here"}</p>
       <h2 class="d-title">${esc(f.from.name)}</h2>
       <p class="help">${esc(f.who)} to ${esc(f.to.name)} · ${f.mins >= 120 ? `about ${Math.round(f.mins / 60)} hours` : `about ${f.mins} min`} · ${esc(f.book)}</p>
       <div class="d-actions" style="margin-top:12px">
@@ -4369,7 +4369,7 @@
   function renderTripExtras() {
     const box = $("#tripExtras"); if (!box || !plan) return;
     const key = tripKey(plan), gs = guidesForPlan(plan), n = notesFor(key);
-    const offroad = plan.opts?.fourwd && tripIslands(plan).length ? `<div class="island-card offroad"><div class="ic-head"><span aria-hidden="true">🛞</span><b>4WD route</b><span class="ic-4wd">High clearance</span></div>
+    const offroad = plan.opts?.fourwd && tripIslands(plan).length ? `<div class="island-card offroad"><div class="ic-head"><span aria-hidden="true">${icon("car", "ic e")}</span><b>4WD route</b><span class="ic-4wd">High clearance</span></div>
       <p class="ic-note">This plan follows 4WD tracks and beaches (switch kinds of track on and off from the map button). Drive beaches around low tide, let your tyres down for sand, and check track closures, permits and recent rain with the park or council before you go. Times on tracks are rough.</p></div>` : "";
     const bookings = plan.picks.length || n.bookings.length || tripIslands(plan).length;
     box.innerHTML = `${offroad}${tripIslands(plan).map((i) => islandCard(i, true)).join("")}${gs.map((g) => guideCard(g, key)).join("")}
@@ -4809,7 +4809,7 @@
   function refreshStopHtml(pk, i, leg) {
     const st = STAY[pk.refresh.style] || STAY.motel;
     const o = pk.refresh.options?.[0];
-    const head = `<div class="refresh-tag">${pk.refresh.style === "bougie" ? "✨ Feeling bougie" : "🛏️ Need a refresh"} · ${esc(st.label)}</div>`;
+    const head = `<div class="refresh-tag">${pk.refresh.style === "bougie" ? "Feeling bougie" : "Need a refresh"} · ${esc(st.label)}</div>`;
     let body;
     if (!pk.refresh.options) body = `<p class="help"><span class="spinner"></span>Finding a ${esc(st.label.toLowerCase())} near here</p>`;
     else if (!o) body = `<p class="note">No ${esc(st.label.toLowerCase())} found near this stop.</p>${pk.camp ? campCard(pk.camp) : ""}`;
@@ -4978,9 +4978,9 @@
     const fireLinks = st.map((s) => R.fires[s] ? `<a href="${R.fires[s][1]}" target="_blank" rel="noopener">${esc(R.fires[s][0])}</a>` : "").filter(Boolean).join(" · ");
     // short by default: one line per thing, tap a line for the details
     const serious = items.filter((x) => x.lvl >= 1).length;
-    const row = (x) => `<details class="al lvl${x.lvl}"><summary><span class="al-ic">${x.icon}</span><b>${esc(x.title)}</b></summary><small>${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener">Details</a>` : ""}</small></details>`;
+    const row = (x) => `<details class="al lvl${x.lvl}"><summary><span class="al-ic">${icon(x.lvl >= 1 ? "alert" : "info", "ic e")}</span><b>${esc(x.title)}</b></summary><small>${esc(x.text)}${x.link ? ` <a href="${esc(x.link)}" target="_blank" rel="noopener">Details</a>` : ""}</small></details>`;
     const first = items.slice(0, 3), rest = items.slice(3);
-    if (!items.length) { box.innerHTML = `<p class="road-ok">✅ Road check: no fire${a.weatherOk ? ", severe weather" : ""} or low bridge warnings found for your rig${a.weatherOk ? weatherCredit(p) : ""}</p>`; return; }
+    if (!items.length) { box.innerHTML = `<p class="road-ok">${icon("check", "ic e")} Road check: no fire${a.weatherOk ? ", severe weather" : ""} or low bridge warnings found for your rig${a.weatherOk ? weatherCredit(p) : ""}</p>`; return; }
     const html = `<div class="alerts">
       <div class="al-head"><b>${serious ? `${serious} thing${serious > 1 ? "s" : ""} to know` : "Road check: nothing serious found"}</b><span class="help">${a.weatherOk ? "Weather, fires and your rig" : "Fires and your rig"}</span></div>
       ${items.length ? first.map(row).join("") + (rest.length ? `<details class="al-more"><summary>${rest.length} more</summary>${rest.map(row).join("")}</details>` : "") : `<p class="help">No fires, low clearances${a.weatherOk ? " or severe weather" : ""} for your ${h} m rig.</p>`}
@@ -5131,7 +5131,7 @@
     showJourneyBar();   // straight to the driving screen; the rest catches up behind it
     await jcall("start", { id: journey.id, notify: true, camps: settings.campAlerts ? campAlertList(plan) : [], fuel: journey.fuelAlerts });
     const firstGap = fuelGaps(plan).gaps[0];
-    if (firstGap && firstGap.len >= 150000) setTimeout(() => roadAlert("⛽", "Fill up before you leave", `No fuel for ${km(firstGap.len)} after ${short(plan.from.name)}.`), 1500);
+    if (firstGap && firstGap.len >= 150000) setTimeout(() => roadAlert("fuel", "Fill up before you leave", `No fuel for ${km(firstGap.len)} after ${short(plan.from.name)}.`), 1500);
     startTracking(); setFollow(true);
     await jkv.put({ ...journey }).catch(() => {});
     const driving = drive.supported && settings.driveAuto !== false && !drive.on ? await startDrive(true) : drive.on;
@@ -5160,7 +5160,7 @@
   // ---- On the road: "last fuel" alerts and a quiet "how busy is it?" when you arrive at camp
   function roadAlert(ic, title, text, actions = "") {
     const el = $("#roadAlert");
-    el.innerHTML = `<span class="ra-ic">${ic}</span><div class="ra-body"><b>${esc(title)}</b><span>${esc(text)}</span>${actions}</div><button type="button" class="ra-x" aria-label="Dismiss">✕</button>`;
+    el.innerHTML = `<span class="ra-ic">${icon(ic, "ic e")}</span><div class="ra-body"><b>${esc(title)}</b><span>${esc(text)}</span>${actions}</div><button type="button" class="ra-x" aria-label="Dismiss">✕</button>`;
     el.hidden = false; el.classList.remove("out");
     clearTimeout(roadAlert.t); roadAlert.t = setTimeout(() => hideRoadAlert(), actions ? 30000 : 15000);
     navigator.vibrate?.(60);
@@ -5179,7 +5179,7 @@
       const key = `f:${f.lat},${f.lon}`;
       if (!journey.alerted.includes(key) && d(f) < 2500) {
         journey.alerted.push(key); saveJourney();
-        roadAlert("⛽", `Last fuel for ${f.gapKm} km`, `${f.name} is the last fuel before ${f.next || "a long stretch"}. Top up here.`);
+        roadAlert("fuel", `Last fuel for ${f.gapKm} km`, `${f.name} is the last fuel before ${f.next || "a long stretch"}. Top up here.`);
         return;
       }
     }
@@ -5190,7 +5190,7 @@
     for (const c of journey.nightSpots || []) {
       if (journey.asked.includes(c.id) || d(c) > 350) continue;
       journey.asked.push(c.id); saveJourney();
-      roadAlert("🏕️", `At ${c.name}?`, "How busy is it? One tap helps others.",
+      roadAlert("tent", `At ${c.name}?`, "How busy is it? One tap helps others.",
         `<span class="ra-acts">${CROWD.map(([k, l]) => `<button type="button" data-crowd="${k}" data-camp="${esc(c.id)}">${l}</button>`).join("")}</span>`);
       return;
     }
@@ -5426,10 +5426,10 @@
 
   // ---- A plain question in the middle of the screen. Resolves "yes", "no" or "dismiss" (Escape).
   // onYes runs inside the tap itself, for things iPhones only allow straight after a tap (like choosing a photo).
-  function askPopup({ ic = "❓", title, text = "", html = "", yes = "OK", no = "Cancel", cancel = "", onYes }) {
+  function askPopup({ ic = "info", title, text = "", html = "", yes = "OK", no = "Cancel", cancel = "", onYes }) {
     return new Promise((resolve) => {
       const pop = $("#askPop"); if (!pop.hidden) return resolve("dismiss");
-      $("#apIc").textContent = ic; $("#apTitle").textContent = title;
+      $("#apIc").innerHTML = icon(ic, "ic e"); $("#apTitle").textContent = title;
       if (html) $("#apText").innerHTML = html; else $("#apText").textContent = text;
       $("#apYes").textContent = yes; $("#apNo").textContent = no;
       $("#apCancel").hidden = !cancel; $("#apCancel").textContent = cancel || "Cancel";
@@ -5459,7 +5459,7 @@
     const lastLeg = (journey.reached || 0) >= list.length - 1;
     const there = !!journey.arrivedAt || (lastLeg && me && end.lat != null && hav([me.lat, me.lon], [end.lat, end.lon]) < 400);
     const r = await askPopup({
-      ic: there ? "🎉" : "🚐",
+      ic: there ? "check" : "caravan",
       title: there ? `You made it to ${end.name}` : `Still on your way to ${end.name}?`,
       text: there ? "End this journey and keep it in your journal?" : "Keep going with this journey, or end it if you're done.",
       yes: there ? "End journey" : "Keep going", no: there ? "Keep going" : "End journey",
@@ -5574,7 +5574,7 @@
     if (!C?.enabled) return toast("Sharing isn't switched on in this version yet");
     if (!C.signedIn()) { toast("Sign in (free) to share your trip"); return goSignIn(); }
     if (!journey.share) {
-      const r = await askPopup({ ic: "📍", title: "Share your trip live?", yes: "Share my trip", no: "Not now",
+      const r = await askPopup({ ic: "pin", title: "Share your trip live?", yes: "Share my trip", no: "Not now",
         html: `Anyone you send the link to can see where you are, how fast you're going and tonight's camp, until you end this journey. <a href="https://gonelappin.au/privacy.html" data-legal="privacy">Privacy policy</a>` });
       if (r !== "yes" || !journey) return;
     }
@@ -5688,7 +5688,7 @@
   }
   function famInvite() {
     if (!famMe) return;
-    const text = `Follow my trips live 🚙 Watch here: https://gonelappin.au/family.html#${famMe.code}\nOr in the Camp Finder app, open Family sharing and type my code ${fmtCode(famMe.code)}`;
+    const text = `Follow my trips live. Watch here: https://gonelappin.au/family.html#${famMe.code}\nOr in the Camp Finder app, open Family sharing and type my code ${fmtCode(famMe.code)}`;
     if (navigator.share) navigator.share({ title: "Follow my trip", text }).catch(() => {});
     else { navigator.clipboard?.writeText(text).catch(() => {}); toast("Invite copied. Paste it in a text."); }
   }
@@ -5698,7 +5698,7 @@
     const C = famCloud(); if (!C || isOffline() || document.hidden) return;
     await Promise.all(codes.map(async (code) => {
       try {
-        const d = await C.getFamily(code);
+        const d = famClean(await C.getFamily(code));
         if (!d) { famData.set(code, { gone: true }); return; }
         const old = famData.get(code);
         if (old?.trip && d.trip && JSON.stringify(old.trip.route?.[0]) === JSON.stringify(d.trip.route?.[0])) d._line = old._line;
@@ -5728,16 +5728,30 @@
     }
     return { ...at, hd };
   }
+  // Family data is written by whoever shares it, so only trust plain numbers and lists from it
+  const famNum = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+  function famClean(d) {
+    if (!d || typeof d !== "object") return d;
+    const s = d.stats && typeof d.stats === "object" ? d.stats : {};
+    d.stats = { ...s, km: famNum(s.km) || 0, nights: famNum(s.nights) || 0,
+      states: Array.isArray(s.states) ? s.states : [], badges: Array.isArray(s.badges) ? s.badges.filter((b) => b && typeof b === "object") : [],
+      camped: (Array.isArray(s.camped) ? s.camped : []).filter((c) => c && famNum(c.lat) != null && famNum(c.lon) != null) };
+    for (const k of ["lat", "lon", "speed", "heading", "accuracy"]) if (k in d) d[k] = famNum(d[k]);
+    if (d.car && typeof d.car === "object") d.car = { ...d.car, make: String(d.car.make || ""), model: String(d.car.model || ""), color: String(d.car.color || ""), rig: String(d.car.rig || "") };
+    else if ("car" in d) d.car = null;
+    if (d.trip && typeof d.trip === "object") d.trip.nights = (Array.isArray(d.trip.nights) ? d.trip.nights : []).filter((n) => n && famNum(n.lat) != null && famNum(n.lon) != null);
+    return d;
+  }
   function famStatus(d) {
-    if (!d || d.gone) return { ic: "⚠️", text: "This code doesn't work any more" };
-    if (d.paused) return { ic: "⏸️", text: "Sharing is paused" };
-    if (d.lat == null) return { ic: "⏳", text: "Waiting for their first location" };
+    if (!d || d.gone) return { ic: "alert", text: "This code doesn't work any more" };
+    if (d.paused) return { ic: "pause", text: "Sharing is paused" };
+    if (d.lat == null) return { ic: "info", text: "Waiting for their first location" };
     const stale = Date.now() - Date.parse(d.pos_at || d.updated_at) > 3 * 3600000;
     const kmh = Math.round((d.speed || 0) * 3.6);
     const atCamp = (d.trip?.nights || []).find((n) => hav([n.lat, n.lon], [d.lat, d.lon]) < 600);
-    if (!stale && kmh >= 8) return { ic: "🚙", text: `Driving ${kmh} km/h ${whereText(d.lat, d.lon)}`, moving: true, kmh };
-    if (atCamp) return { ic: "🏕️", text: `At camp: ${atCamp.name}` };
-    return { ic: stale ? "📵" : "🅿️", text: `${stale ? "Last seen" : "Stopped"} ${whereText(d.lat, d.lon)}${stale ? ". Probably out of signal" : ""}` };
+    if (!stale && kmh >= 8) return { ic: "car", text: `Driving ${kmh} km/h ${whereText(d.lat, d.lon)}`, moving: true, kmh };
+    if (atCamp) return { ic: "tent", text: `At camp: ${atCamp.name}` };
+    return { ic: stale ? "offline" : "pin", text: `${stale ? "Last seen" : "Stopped"} ${whereText(d.lat, d.lon)}${stale ? ". Probably out of signal" : ""}` };
   }
   function famIcon(d, name, sub) {
     const car = window.CFCar ? CFCar.top({ ...(d.car || {}), withTrailer: true }).svg : CAR_SVG;
@@ -5796,15 +5810,15 @@
         ${st.moving ? `<div class="fam-speed"><b>${st.kmh}</b><span>km/h</span></div>` : ""}
         ${t ? `<div class="fam-trip"><span class="fam-k">On a trip</span><b>${esc(t.from.name)} → ${esc(t.to.name)}</b><small>Night ${Math.min(done + 1, t.nights.length || 1)} of ${t.nights.length || 1} · Tonight: ${esc(t.tonight || "")}</small>
           <div class="fam-prog"><i style="width:${Math.round((done / Math.max(1, t.nights.length)) * 100)}%"></i></div></div>` : ""}
-        <div class="fam-stats"><div><b>${(s.km || 0).toLocaleString("en-AU")}</b><span>km driven</span></div><div><b>${s.nights || 0}</b><span>nights away</span></div><div><b>${(s.states || []).length}</b><span>states</span></div><div><b>${(s.badges || []).length}</b><span>badges</span></div></div>
+        <div class="fam-stats"><div><b>${(Number(s.km) || 0).toLocaleString("en-AU")}</b><span>km driven</span></div><div><b>${Number(s.nights) || 0}</b><span>nights away</span></div><div><b>${Array.isArray(s.states) ? s.states.length : 0}</b><span>states</span></div><div><b>${Array.isArray(s.badges) ? s.badges.length : 0}</b><span>badges</span></div></div>
         ${(s.badges || []).length ? `<h4 class="fam-h">Badges</h4><div class="fam-medals">${s.badges.slice(-24).reverse().map(medalMini).join("")}</div>` : ""}
-        ${(s.camped || []).length ? `<h4 class="fam-h">Where they've camped</h4><ul class="fam-camps">${s.camped.slice(-12).reverse().map((c) => `<li data-fam-go="${c.lat},${c.lon}"><span>🏕️</span><b>${esc(c.name)}</b><small>${new Date(c.t * 1000).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}${c.nights > 1 ? ` · ${c.nights} nights` : ""}</small></li>`).join("")}</ul>` : ""}
+        ${(s.camped || []).length ? `<h4 class="fam-h">Where they've camped</h4><ul class="fam-camps">${s.camped.slice(-12).reverse().map((c) => `<li data-fam-go="${Number(c.lat)},${Number(c.lon)}"><span>${icon("tent", "ic e")}</span><b>${esc(c.name)}</b><small>${new Date(Number(c.t) * 1000).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" })}${Number(c.nights) > 1 ? ` · ${Number(c.nights)} nights` : ""}</small></li>`).join("")}</ul>` : ""}
       </div>`;
     }
     return `<li class="fam-card${watching ? " is-watch" : ""}" data-fam="${esc(f.code)}">
-      <div class="fam-top">${car ? `<span class="fam-pic">${car}</span>` : ""}<div class="fam-who"><b>${esc(name)}</b><span>${st.ic} ${esc(st.text)}</span><small>${[dist, d && !d.gone ? `updated ${agoText(d.pos_at || d.updated_at)}` : ""].filter(Boolean).join(" · ")}</small></div></div>
+      <div class="fam-top">${car ? `<span class="fam-pic">${car}</span>` : ""}<div class="fam-who"><b>${esc(name)}</b><span>${icon(st.ic, "ic e")} ${esc(st.text)}</span><small>${[dist, d && !d.gone ? `updated ${agoText(d.pos_at || d.updated_at)}` : ""].filter(Boolean).join(" · ")}</small></div></div>
       ${more}
-      <div class="fam-btns">${d && !d.gone && !d.paused && d.lat != null ? `<button class="btn${watching ? " line" : " gold"}" type="button" data-fam-watch="${esc(f.code)}">${watching ? "Stop watching" : "👀 Watch live"}</button>` : ""}<button class="btn line" type="button" data-fam-del="${esc(f.code)}">Remove</button></div>
+      <div class="fam-btns">${d && !d.gone && !d.paused && d.lat != null ? `<button class="btn${watching ? " line" : " gold"}" type="button" data-fam-watch="${esc(f.code)}">${watching ? "Stop watching" : "Watch live"}</button>` : ""}<button class="btn line" type="button" data-fam-del="${esc(f.code)}">Remove</button></div>
     </li>`;
   }
   function renderFamily(quiet = false) {
@@ -5815,7 +5829,7 @@
         <div class="fs-head"><span class="fs-dot"></span><b>${famMe.paused ? "Sharing paused" : "Family can see you"}</b></div>
         <p class="help">Your invite code. Family type this into Camp Finder to follow you.</p>
         <div class="fs-code" aria-label="Invite code">${fmtCode(famMe.code)}</div>
-        <div class="fs-btns"><button class="cta" type="button" id="famInvite">Send invite</button><button class="btn line" type="button" id="famPause">${famMe.paused ? "▶️ Resume" : "⏸️ Pause"}</button></div>
+        <div class="fs-btns"><button class="cta" type="button" id="famInvite">Send invite</button><button class="btn line" type="button" id="famPause">${famMe.paused ? "Resume" : "Pause"}</button></div>
         <details class="fs-more"><summary>Settings and privacy</summary>
           <p class="help">They see your live location and speed, the trip you're on, where you've camped, your kilometres, states and badges. Not your notes or photos.</p>
           <p class="help">On a journey your phone updates every 20 seconds while driving. Otherwise it updates when you move a few hundred metres, if you've allowed location "Always" in iPhone Settings.</p>
@@ -5823,7 +5837,7 @@
           <small class="help">A new code stops old codes working, so anyone you gave it to can't see you any more.</small>
         </details></div>`
       : `<div class="fam-share">
-        <div class="fs-head"><span class="fs-ic">📍</span><b>Share your trips with family</b></div>
+        <div class="fs-head"><span class="fs-ic">${icon("pin", "ic e")}</span><b>Share your trips with family</b></div>
         <p class="help">Let family watch you travel live: where you are, how fast you're going, tonight's camp, your kilometres and badges. You get a code to send them, and anyone with the code can see this until you pause or turn it off. <a href="https://gonelappin.au/privacy.html" data-legal="privacy">Privacy policy</a></p>
         <label class="field-lab" for="famName">Your name (what family see)</label>
         <input id="famName" type="text" maxlength="40" autocomplete="name" value="${esc(settings.famName || (C?.email?.() || "").split("@")[0] || "")}" placeholder="e.g. Mum and Dad">
@@ -5861,7 +5875,7 @@
     const C = famCloud(); if (!C) { msg.textContent = "Family sharing isn't switched on in this version yet."; return; }
     msg.className = "msg"; msg.innerHTML = `<span class="spinner"></span>Looking up the code`;
     try {
-      const d = await C.getFamily(code);
+      const d = famClean(await C.getFamily(code));
       if (!d) { msg.className = "msg is-error"; msg.textContent = "No one is sharing with that code. Check it with them."; return; }
       famFollow.push({ code, name: d.name || "Family" }); store.set(FAM_FOLLOW, famFollow);
       d.fetched = Date.now(); famData.set(code, d);
@@ -5930,7 +5944,7 @@
     showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">${esc(j.name)}</h2>
       <p class="d-kind">${new Date(j.started).toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "long", year: "numeric" })}${j.ended ? "" : " · still on the road"}</p>
       <div class="dir-sum"><div><b>${km(trackKm(j.points))}</b><span>driven</span></div><div><b>${days}</b><span>day${days > 1 ? "s" : ""}</span></div><div><b>${j.notes.length}</b><span>entries</span></div></div>
-      ${j.points.length > 1 || j.route?.length ? `<button class="cta recap-cta" type="button" id="jnRecap">🎬 ${justEnded ? "Make your trip video" : "Trip video"}</button>` : ""}
+      ${j.points.length > 1 || j.route?.length ? `<button class="cta recap-cta" type="button" id="jnRecap">${justEnded ? "Make your trip video" : "Trip video"}</button>` : ""}
       <div class="stop-actions"><button class="btn" type="button" id="jnAdd">${icon("plus")}Add a note or photos</button><button class="btn line" type="button" id="jnDel">Delete</button></div>
       <ol class="jn-entries">${[...j.notes].reverse().map((n) => `<li><small>${new Date(n.at).toLocaleString("en-AU", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</small>${n.text ? `<p>${esc(n.text)}</p>` : ""}${n.photos?.length ? `<div class="jn-photos">${n.photos.map((d) => `<img src="${d}" alt="Journal photo">`).join("")}</div>` : ""}</li>`).join("") || `<li class="empty">No entries yet.</li>`}</ol>
     </div>`);
@@ -6024,7 +6038,7 @@
     const b = badgeState.list.find((x) => x.id === el.dataset.badge); if (!b) return;
     const when = store.get("cf-badges", {})[b.id];
     showDetail(`<div class="d-pad bx-detail" style="padding-top:26px">${medalHtml(b, true)}<h2 class="d-title">${esc(b.name)}</h2><p class="d-kind">${esc(b.desc)}</p>
-      ${b.earned ? `<p class="bx-when">Earned${when ? ` ${new Date(when).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}` : ""} 🎉</p>`
+      ${b.earned ? `<p class="bx-when">Earned${when ? ` ${new Date(when).toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>`
         : `<div class="bx-prog"><span style="width:${Math.round(b.progress * 100)}%"></span></div><p class="help">${Math.round(b.progress * 100)}% there${b.target ? ` · ${esc(b.target)}` : ""}</p>`}</div>`);
   });
 
@@ -6163,7 +6177,7 @@
     { id: "falls", label: "Waterfall", em: "💦", ok: (f, t) => /F/.test(f) || /\b(falls|waterfalls?|cascades?)\b/i.test(t) },
     { id: "bush", label: "Bush camp", em: "🌳", ok: (f, t, c) => c.kind === "Bush camp" || !!c.park || /\b(bush|forest|national park|state park)\b/i.test(t) },
   ];
-  const CT_AMEN = [["toilets", "🚻", "Toilets"], ["showers", "🚿", "Showers"], ["water", "💧", "Water"], ["dogs", "🐕", "Dogs OK"], ["fires", "🔥", "Campfires"]];
+  const CT_AMEN = [["toilets", "toilets", "Toilets"], ["showers", "showers", "Showers"], ["water", "water", "Water"], ["dogs", "dogs", "Dogs OK"], ["fires", "fires", "Campfires"]];
   const sceneryOf = (c) => { const f = campFeat.get(c), t = textOf(c); return SCENERY.filter((s) => s.ok(f, t, c)); };
   setTimeout(() => campFeat.load(), 4000);
   // How good a spot is to wake up at: water, gorges and falls, national parks, and how far it is from the nearest town
@@ -6192,20 +6206,20 @@
       const sunLine = leftMin > 0 ? `Sunset ${clock(sun)} · ${hrs(leftMin * 60)} of daylight left` : "It's already dark, so we'll keep it close";
       const reach = () => q.hours * 3600 * 22;   // rough metres you can cover (about 80 km/h on the road)
       const places = ctPlaces(pt, reach());
-      showDetail(`<div class="d-pad ct" style="padding-top:22px"><h2 class="d-title">Camp tonight</h2><p class="d-kind">🌅 ${esc(sunLine)}</p>
+      showDetail(`<div class="d-pad ct" style="padding-top:22px"><h2 class="d-title">Camp tonight</h2><p class="d-kind">${icon("sun", "ic e")} ${esc(sunLine)}</p>
         <h3 class="h2">How far do you want to drive?</h3>
         <div class="ct-chips" id="ctHours">${CT_HOURS.map(([h, t]) => `<button type="button" class="chip${q.hours === h ? " is-on" : ""}" data-h="${h}">${t}</button>`).join("")}</div>
-        ${leftMin > 0 ? `<label class="switch"><span><b>🌅 Get there before sunset</b><small>Only camps you can reach in daylight</small></span><input type="checkbox" id="ctSun"${q.sunset ? " checked" : ""}><i></i></label>` : ""}
+        ${leftMin > 0 ? `<label class="switch"><span><b>Get there before sunset</b><small>Only camps you can reach in daylight</small></span><input type="checkbox" id="ctSun"${q.sunset ? " checked" : ""}><i></i></label>` : ""}
         <h3 class="h2">Which way are you heading?</h3>
-        <div class="ct-chips" id="ctWay"><button type="button" class="chip is-on" data-way="">🧭 Any direction</button>${places.map((t, k) => `<button type="button" class="chip" data-way="${k}">Towards ${esc(t.name)} <small>${compass(t.br)}</small></button>`).join("")}</div>
+        <div class="ct-chips" id="ctWay"><button type="button" class="chip is-on" data-way="">Any direction</button>${places.map((t, k) => `<button type="button" class="chip" data-way="${k}">Towards ${esc(t.name)} <small>${compass(t.br)}</small></button>`).join("")}</div>
         <div class="place ct-place"><input class="ts-town" id="ctTo" type="text" placeholder="Or type a place, e.g. Agnes Water" autocomplete="off"><button type="button" class="clear-x" data-clear="ctTo" aria-label="Clear">✕</button><ul class="suggest" id="ctTo-suggest" role="listbox" hidden></ul></div>
         <h3 class="h2">What kind of camp?</h3>
         <div class="ct-chips" id="ctCost">${[["cheap", "Bush and free camps"], ["free", "Free only"], ["parks", "Caravan parks"], ["any", "Anything"]].map(([v, t]) => `<button type="button" class="chip${q.cost === v ? " is-on" : ""}" data-cost="${v}">${t}</button>`).join("")}</div>
         <h3 class="h2">What do you want there? ${proTag()}</h3>
         <p class="help ct-help">Pick any. Leave them all off for anything.</p>
-        <div class="ct-chips" id="ctWant">${SCENERY.map((x) => `<button type="button" class="chip${q.want.has(x.id) ? " is-on" : ""}" data-want="${x.id}" aria-pressed="${q.want.has(x.id)}">${x.em} ${x.label}</button>`).join("")}</div>
-        <div class="ct-chips ct-amen" id="ctAmen">${CT_AMEN.map(([id, em, t]) => `<button type="button" class="chip${q.amen.has(id) ? " is-on" : ""}" data-amen="${id}" aria-pressed="${q.amen.has(id)}">${em} ${t}</button>`).join("")}</div>
-        <label class="switch"><span><b>🛞 Include 4WD-only camps</b><small>Beach, bush and island camps you need a 4WD for</small></span><input type="checkbox" id="ctFour"${q.fourwd ? " checked" : ""}><i></i></label>
+        <div class="ct-chips" id="ctWant">${SCENERY.map((x) => `<button type="button" class="chip${q.want.has(x.id) ? " is-on" : ""}" data-want="${x.id}" aria-pressed="${q.want.has(x.id)}">${x.label}</button>`).join("")}</div>
+        <div class="ct-chips ct-amen" id="ctAmen">${CT_AMEN.map(([id, em, t]) => `<button type="button" class="chip${q.amen.has(id) ? " is-on" : ""}" data-amen="${id}" aria-pressed="${q.amen.has(id)}">${icon(em, "ic e")} ${t}</button>`).join("")}</div>
+        <label class="switch"><span><b>Include 4WD-only camps</b><small>Beach, bush and island camps you need a 4WD for</small></span><input type="checkbox" id="ctFour"${q.fourwd ? " checked" : ""}><i></i></label>
         <button class="cta" type="button" id="ctGo" style="width:100%;margin-top:16px">Find my camp for tonight</button>
       </div>`);
       const pick = (box, attr, fn) => box.addEventListener("click", (e) => { const b = e.target.closest(`[${attr}]`); if (!b) return; box.querySelectorAll(".chip").forEach((x) => x.classList.toggle("is-on", x === b)); fn(b.getAttribute(attr)); });
@@ -6284,8 +6298,8 @@
         ${stretch && !dusk ? `<p class="notice"><b>A bit further than you wanted</b><span>Nothing fits in that time, so these are the closest good camps.</span></p>` : ""}
         ${top.length ? `<ul class="tonight-list">${top.map((c, k) => { const t = tag(c); return `<li data-id="${esc(c.id)}">
             <div class="tl-ph" id="tlPh${k}"></div>
-            <div class="tl-body"><b>${esc(c.name)}</b><small>${km(c._road || c._d * 1.3)} · ${hrs(c._drive)} drive · ${t.txt}${leftMin > 0 ? (t.ok ? ` · <span class="ok-sun">${Math.round(t.before)} min before sunset</span>` : ` · <span class="late-sun">after dark</span>`) : ""}${isFourWD(c) ? " · 🛞 4WD" : ""}</small>
-              ${c._quiet ? `<div class="tl-scene"><span>🤫 Secluded</span>${(c._scene || []).filter((x) => x.id !== "bush" || c._scene.length === 1).slice(0, 2).map((x) => `<span>${x.em} ${x.label}</span>`).join("")}</div>` : c._scene?.length ? `<div class="tl-scene">${c._scene.filter((x) => x.id !== "bush" || c._scene.length === 1).slice(0, 3).map((x) => `<span>${x.em} ${x.label}</span>`).join("")}</div>` : ""}
+            <div class="tl-body"><b>${esc(c.name)}</b><small>${km(c._road || c._d * 1.3)} · ${hrs(c._drive)} drive · ${t.txt}${leftMin > 0 ? (t.ok ? ` · <span class="ok-sun">${Math.round(t.before)} min before sunset</span>` : ` · <span class="late-sun">after dark</span>`) : ""}${isFourWD(c) ? " · 4WD" : ""}</small>
+              ${c._quiet ? `<div class="tl-scene"><span>Secluded</span>${(c._scene || []).filter((x) => x.id !== "bush" || c._scene.length === 1).slice(0, 2).map((x) => `<span>${x.label}</span>`).join("")}</div>` : c._scene?.length ? `<div class="tl-scene">${c._scene.filter((x) => x.id !== "bush" || c._scene.length === 1).slice(0, 3).map((x) => `<span>${x.label}</span>`).join("")}</div>` : ""}
               ${unrec(c).length ? `<small class="tl-unk">${unrec(c).map((w) => SHORT_LABEL[w]).join(", ")} not recorded</small>` : ""}
               <div class="tl-tags">${priceTag(c)}${amenIcons(c)}</div>
               <div class="stop-actions"><a class="cta" href="${navUrl(c, "apple")}" target="_blank" rel="noopener">${icon("nav")}Go</a><button class="btn" type="button" data-tl="${esc(c.id)}">Details</button></div>
@@ -6475,7 +6489,7 @@
   function renderDiscover() {
     const T = window.CF_TRIPS || [];
     const card = (t) => `<button type="button" class="trip-card" data-trip="${t.id}" style="--a:${t.art[0]};--b:${t.art[1]}">
-        <span class="tc-art"><span class="tc-emoji">${t.emoji}</span><span class="tc-km">${t.km.toLocaleString("en-AU")} km</span></span>
+        <span class="tc-art"><span class="tc-km"><b>${t.km.toLocaleString("en-AU")}</b>km</span></span>
         <span class="tc-body"><b>${esc(t.name)}</b><small>${esc(t.tagline)}</small><span class="tc-meta">${t.nights} night${t.nights > 1 ? "s" : ""} · ${esc(t.road)}</span></span>
       </button>`;
     $("#tripGrid").innerHTML = T.filter((t) => !t.fourwd).map(card).join("");
@@ -6498,14 +6512,14 @@
     const pl = L.polyline(pts, { color: "#D9A400", weight: 5, dashArray: "6 8" }).addTo(legLayer);
     t.stops.forEach((s) => L.circleMarker([s.lat, s.lon], { radius: 6, color: "#fff", weight: 2.5, fillColor: "#0E5A3E", fillOpacity: 1 }).addTo(legLayer));
     map.fitBounds(pl.getBounds(), fitPad());
-    showDetail(`<div class="trip-hero" style="--a:${t.art[0]};--b:${t.art[1]}"><span>${t.emoji}</span></div><div class="d-pad">
+    showDetail(`<div class="trip-hero" style="--a:${t.art[0]};--b:${t.art[1]}"><span class="th-km"><b>${t.km.toLocaleString("en-AU")}</b> km</span></div><div class="d-pad">
       <h2 class="d-title">${esc(t.name)}</h2><p class="d-kind">${esc(t.tagline)}</p>
       <div class="dir-sum"><div><b>${t.km.toLocaleString("en-AU")} km</b><span>roughly</span></div><div><b>${t.nights}</b><span>nights suggested</span></div></div>
       <div class="trip-start">
         <h3 class="h2">Where are you starting from?</h3>
         <div class="ts-seg" role="radiogroup" aria-label="Starting point">
-          <button type="button" role="radio" data-start="me">📍 My location</button>
-          <button type="button" role="radio" data-start="town">🏠 A town</button>
+          <button type="button" role="radio" data-start="me">${icon("pin", "ic e")} My location</button>
+          <button type="button" role="radio" data-start="town">${icon("home", "ic e")} A town</button>
           <button type="button" role="radio" data-start="trip">Start in ${esc(t.stops[0].name)}</button>
         </div>
         <input class="ts-town" id="tsTown" type="text" placeholder="Type your town, e.g. Bundaberg" autocomplete="off" hidden>
@@ -6516,7 +6530,7 @@
       <dl class="facts"><div><dt>Best time</dt><dd>${esc(t.season)}</dd></div><div><dt>Roads</dt><dd>${esc(t.road)}</dd></div><div><dt>Route</dt><dd>${t.stops.map((s) => esc(s.name)).join(" → ")}</dd></div></dl>
       <h3 class="h2">Highlights</h3><ul class="trip-hl">${t.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>
       <div class="notice"><b>Good to know</b><span>${esc(t.tips)}</span></div>
-      ${t.fourwd ? `<p class="caveat">🛞 Planned along the 4WD tracks. Track conditions, seasonal closures and permits change: check with the park or road authority before you go.</p>` : ""}
+      ${t.fourwd ? `<p class="caveat">Planned along the 4WD tracks. Track conditions, seasonal closures and permits change: check with the park or road authority before you go.</p>` : ""}
       ${t.guide ? `<button class="btn line" type="button" id="tripGuide">Open the ${esc(t.name)} guide</button>` : ""}
     </div>`);
     $("#tripGuide")?.addEventListener("click", () => openGuide(guideById(t.guide)));
@@ -6717,9 +6731,9 @@
     const built = s.info ? new Date(s.info.built).toLocaleDateString("en-AU", { day: "numeric", month: "short" }) : "";
     showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">Maps for no signal</h2><p class="d-kind">Get ready before you lose signal</p>
       <div class="off-status">
-        <div><span class="ok">✅</span><span><b>${s.info ? s.info.count.toLocaleString("en-AU") : "All"} camps across Australia</b><small>Always on your phone, with fuel, water and dump points. Updated ${esc(built)}.</small></span></div>
-        <div><span class="ok">${s.trips ? "✅" : "⬜"}</span><span><b>${s.trips ? `${s.trips} trip${s.trips > 1 ? "s" : ""} downloaded` : "No trips downloaded yet"}</b><small>A downloaded trip keeps your route, turn-by-turn directions, camps and fuel stops.</small></span></div>
-        <div id="smStatus"><span class="ok">${savedMaps.length ? "✅" : "⬜"}</span><span><b>${savedMaps.length ? `Maps saved: ${savedMaps.join(", ")}` : "No state maps saved yet"}</b><small>The map itself (roads, 4WD tracks, towns, parks, lakes) so you can see where you are with no signal.</small></span></div>
+        <div><span class="ok">${icon("check", "ic e")}</span><span><b>${s.info ? s.info.count.toLocaleString("en-AU") : "All"} camps across Australia</b><small>Always on your phone, with fuel, water and dump points. Updated ${esc(built)}.</small></span></div>
+        <div><span class="ok">${icon(s.trips ? "check" : "download", "ic e")}</span><span><b>${s.trips ? `${s.trips} trip${s.trips > 1 ? "s" : ""} downloaded` : "No trips downloaded yet"}</b><small>A downloaded trip keeps your route, turn-by-turn directions, camps and fuel stops.</small></span></div>
+        <div id="smStatus"><span class="ok">${icon(savedMaps.length ? "check" : "download", "ic e")}</span><span><b>${savedMaps.length ? `Maps saved: ${savedMaps.join(", ")}` : "No state maps saved yet"}</b><small>The map itself (roads, 4WD tracks, towns, parks, lakes) so you can see where you are with no signal.</small></span></div>
       </div>
       <h3 class="h2">Download a state</h3>
       ${nativeMaps ? `<p class="help">Everything for the state: its map, plus the camps, caravan parks, fuel, water and dump points that are already on your phone.</p><ul class="list sm-list" id="stateMaps"><li class="empty">Loading…</li></ul>`
@@ -6753,7 +6767,7 @@
       <p class="help" style="margin-top:14px">Tap any camp to see photos and Navigate. The Map tab shows the camps around you, and "Camp tonight" finds one you can reach before dark. Your saved trips, family sharing and settings are under Me.</p>
       <button class="cta" type="button" id="helpTour" style="width:100%;margin-top:14px">▶ Watch the tutorial</button>
       <button class="btn" type="button" id="helpMode" style="width:100%;margin-top:8px;justify-content:center">${settings.simple ? "Go back to standard text size" : "Make text and buttons bigger"}</button>
-      <button class="btn line" type="button" id="helpFb" style="width:100%;margin-top:8px;justify-content:center">💬 Send feedback</button>
+      <button class="btn line" type="button" id="helpFb" style="width:100%;margin-top:8px;justify-content:center">${icon("chat", "ic e")} Send feedback</button>
     </div>`);
     $("#helpTour").addEventListener("click", () => { closeDetail(); window.CFTour?.open(); });
     $("#helpMode").addEventListener("click", () => { settings.simple = !settings.simple; saveSettings(); applyMode(); closeDetail(); toast(settings.simple ? "Bigger text and buttons on" : "Standard text size"); });
@@ -6762,7 +6776,7 @@
   $("#helpBtn").addEventListener("click", openHelp);
 
   // ---- Send feedback (goes to the feedback table in Supabase, with what phone and app it came from)
-  const FB_KINDS = [["bug", "🐞 Something's broken"], ["camp", "🏕️ Camp info is wrong"], ["idea", "💡 Idea"], ["other", "💬 Other"]];
+  const FB_KINDS = [["bug", "Something's broken"], ["camp", "Camp info is wrong"], ["idea", "Idea"], ["other", "Other"]];
   function openFeedback(kind = "bug", prefill = "") {
     const C = window.CFCloud;
     showDetail(`<div class="d-pad" style="padding-top:22px"><h2 class="d-title">Send feedback</h2><p class="d-kind">It goes straight to the person who builds Camp Finder.</p>
@@ -6784,7 +6798,7 @@
       try {
         if (!C?.enabled || !C.sendFeedback) throw new Error("off");
         await C.sendFeedback(text, $("#fbContact").value.trim(), $("input[name=fbk]:checked")?.value || "other", device);
-        closeDetail(); toast("Thanks! Feedback sent 🙌");
+        closeDetail(); toast("Thanks! Feedback sent.");
       } catch {
         // no signal: fall back to an email
         const body = `${text}\n\n---\n${Object.entries(device).map(([k, v]) => `${k}: ${v}`).join("\n")}`;

@@ -32,7 +32,7 @@
     return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   };
   let uid = 0;
-  const colorOf = (c) => COLORS[c] || (typeof c === "string" && c.startsWith("#") ? c : COLORS.white);
+  const colorOf = (c) => (typeof c === "string" && Object.hasOwn(COLORS, c) ? COLORS[c] : typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c : COLORS.white);
 
   // ---------------------------------------------------------------- side view: 132 x 64, facing right, ground at y = 58
   // body outline, glass band (blacked-out pillars), windows, panel lines, wheel positions and tyre size
