@@ -1,0 +1,7 @@
+OpenStreetMap extract: 53508 features, 13232 camps
+  towns: using last time's 5859 (got 2975)
+changes: 0 camps moved 150 m or more, 2 gone, 5 new
+  gone   node/316602856  Smoky Bay Rest Area  -32.36996,133.96
+  gone   node/1454710802  Wannon River Holiday Park  -37.66826,141.84107
+fuel: 7692 now, 7694 last time, 8 at new spots
+9948 camps, 2945 boat ramps, 696 dump points, 7692 fuel stations, 11719 water points, 1511 low clearances, 5859 towns -> /home/runner/work/camp-finder/camp-finder/tools/../docs/data/camps-au.json
