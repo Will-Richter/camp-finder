@@ -1,0 +1,8 @@
+OpenStreetMap extract: 53547 features, 13237 camps
+  towns: using last time's 5859 (got 2975)
+changes: 0 camps moved 150 m or more, 3 gone, 5 new
+  gone   node/1516156768  Lake Wau Wauka campsite  -37.52052,149.9342
+  gone   node/1808392022  Neerim South Caravan Park  -38.01294,145.99015
+  gone   way/172361352  Eidsvold Caravan Park  -25.3681,151.12336
+fuel: 7697 now, 7692 last time, 5 at new spots
+9950 camps, 2948 boat ramps, 696 dump points, 7697 fuel stations, 11742 water points, 1513 low clearances, 5859 towns -> /home/runner/work/camp-finder/camp-finder/tools/../docs/data/camps-au.json
