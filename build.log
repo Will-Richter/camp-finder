@@ -1,0 +1,8 @@
+OpenStreetMap extract: 53625 features, 13241 camps
+  towns: using last time's 5859 (got 2986)
+changes: 0 camps moved 150 m or more, 3 gone, 4 new
+  gone   node/602900065  Tawonga Caravan Park  -36.69606,147.15808
+  gone   node/1811180114  Kamarooka Tourist Park  -28.03375,148.58665
+  gone   node/1811196369  River Gum Tourist Park  -28.04417,148.57028
+fuel: 7703 now, 7697 last time, 9 at new spots
+9951 camps, 2948 boat ramps, 701 dump points, 7703 fuel stations, 11787 water points, 1517 low clearances, 5859 towns -> /home/runner/work/camp-finder/camp-finder/tools/../docs/data/camps-au.json
