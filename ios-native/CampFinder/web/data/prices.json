@@ -1,10 +1,10 @@
 {
-  "updated": "2026-12-01",
+  "updated": "2027-01-01",
   "note": "Rough Australian averages used when a place doesn't list its price. Reviewed monthly.",
   "fuel": {
-    "diesel": 2.67,
-    "petrol": 2.18,
-    "lpg": 1.23
+    "diesel": 2.45,
+    "petrol": 2.05,
+    "lpg": 1.1
   },
   "stay": {
     "camp_paid": 30,
@@ -17,10 +17,10 @@
     "bougie": 280
   },
   "sources": [
-    "Queensland national park camping fees from 1 July 2026: $7.75 per person per night (parks.qld.gov.au; confirmed by OzRoadTrips, Oct 2026)",
-    "Caravan park powered sites typically $40 to $80 a night (Jayco, May 2026) and $40 to $70 (OzRoadTrips, Oct 2026)",
+    "Queensland national park camping fees from 1 July 2026: $7.75 per person per night, $31 per family (parks.qld.gov.au, re-checked 1 Jan 2027)",
+    "Caravan park powered sites typically $40 to $80 a night (Jayco, May 2026), $40 to $70 (OzRoadTrips, Oct 2026) and $45 to $70 for two, $85 to $120 coastal peak (goingrate.com.au, pricing reviewed Dec 2026)",
     "Motels $100 to $180, 3-star hotels $150 to $250, 4-star $200 to $350 a night (GMTC, Aug 2026)",
-    "Fuel week of 16-22 Nov 2026: diesel 266.8c, unleaded 91 217.6c national average (FuelRadar weekly report); LPG 123.2c national average, 30 Nov 2026 (myLPG.eu)",
+    "Fuel 1 Jan 2027 national averages: diesel 245.1c, unleaded 91 205.0c (fuelradar.com.au/fuel-data); LPG 110.3c across 703 stations (fuelradar.com.au/fuel-prices/lpg)",
     "Fuel: live Google Maps prices along your route when available",
     "NSW national park camping: six fee tiers per site from 1 July 2026, free (no facilities) to $54 off-peak (whatsupdownunder.com.au, 2026)",
     "WA national park camping: $10 (no facilities), $15 (basic), $20 (showers) per adult per night (exploreparks.dbca.wa.gov.au, June 2026)",
